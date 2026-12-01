@@ -1,0 +1,95 @@
+# ============================================================
+# Bloomify AI — .gitignore
+# Tujuan: halang credential, API key, token dan data sensitif
+# daripada masuk ke Git. Rujukan: references/security-rules.md
+# ============================================================
+
+# --- Secrets & environment ---
+.env
+.env.*
+!.env.example
+*.env
+.env.local
+.env.development
+.env.production
+.env.staging
+
+# --- Credential & key files ---
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+secrets.json
+credentials.json
+service-account*.json
+*service-account*.json
+auth.json
+*.credential
+*credentials*.json
+
+# --- n8n exports yang mungkin mengandungi secret ---
+n8n/workflows/*.raw.json
+n8n/workflows/*.secret.json
+n8n/workflows/**/credentials.json
+n8n/*.encrypted.json
+
+# --- Supabase ---
+.supabase/
+supabase/.temp/
+supabase/config.toml.bak
+
+# --- Data pelanggan sebenar / fail sensitif ---
+data/real/
+data/customer/
+receipts/
+*.receipt.pdf
+*.receipt.jpg
+*.receipt.png
+payment-receipts/
+bouquet-designs/
+design-revisions/
+*.sqlite
+*.db
+*.db-shm
+*.db-wal
+
+# --- Personal / tempatan ---
+implementation-log.local.md
+*.local.md
+notes-private.md
+scratch/
+tmp/
+temp/
+.cache/
+
+# --- Node ---
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# --- OS & editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# --- Log & build output ---
+logs/
+*.log
+dist/
+build/
+.netlify/
+
+# --- Backup ---
+*.bak
+*.backup
+*.orig
