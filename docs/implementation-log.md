@@ -167,6 +167,31 @@ Direkod dalam entri 003 di bawah.
 
 ---
 
+## Entri 004 — Kelulusan initialisation & keputusan skop seterusnya
+
+- **Tarikh:** 1 Disember 2026
+- **Mod:** Tiada perubahan kepada resource. Hanya rekod keputusan.
+
+### Kelulusan
+
+Project Initialisation Report **diluluskan** oleh pengguna.
+
+### Keputusan yang direkod (mengikat untuk fasa seterusnya)
+
+1. **Tiada mock authentication.** `WF01` hanya akan dibina selepas **Supabase Authentication sebenar** dikonfigurasikan.
+2. **Milestone seterusnya:** konfigurasi **Google Gemini API** dan **Supabase** — dilakukan oleh pengguna sendiri, di luar Hermes.
+3. **Tiada workflow atau Data Table** dicipta sehingga itu selesai.
+4. Resource sedia ada dikekalkan: folder n8n `Bloomify AI` (`poXAWVawHdQqPtK3`), folder tempatan
+   `C:\Users\My Pc\Documents\bloomify-ai`, repo Git dan log ini.
+5. Resource workshop **tidak** disentuh.
+6. Tiada retry agresif MCP. Jika 429 berulang semasa kerja akan datang: berhenti dan lapor.
+
+### Keadaan semasa
+
+Hermes berada dalam mod sedia (standby). Tiada kerja pembangunan dijalankan.
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |
