@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Penjual — Bloomify AI</title>
+  <meta name="description" content="Dashboard operasi harian florist — pesanan, sebut harga, bayaran dan penghantaran.">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/logo/bloom-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/customer.css">
+  <link rel="stylesheet" href="/css/seller.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="seller-body" data-page="seller">
+  <a class="skip-link" href="#view">Langkau ke kandungan</a>
+
+  <div class="app">
+    <aside class="sidebar">
+      <a class="sidebar__brand" href="/seller/dashboard.html">
+        <img src="/assets/logo/bloom-mark.svg" alt="" width="34" height="34">
+        <span>Bloomify<small>Dashboard penjual</small></span>
+      </a>
+
+      <p class="sidebar__label">Operasi</p>
+      <nav class="sidebar__nav" aria-label="Navigasi dashboard">
+        <button type="button" data-section="overview">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.4"/></svg>
+          Ringkasan<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="orders">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7.5h14l-1.2 11.2a1.5 1.5 0 01-1.5 1.3H7.7a1.5 1.5 0 01-1.5-1.3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 7.5V6a3 3 0 016 0v1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Pesanan<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="order">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3.5v4.2h4.2M9 12h6M9 15.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Butiran pesanan<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="quotes">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 5.5h15v9l-4 4h-11z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Sebut harga<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="flowers">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="9" r="2.6" stroke="currentColor" stroke-width="1.4"/><path d="M12 3.5c1.6 0 2.6 1.4 2.6 3M12 3.5c-1.6 0-2.6 1.4-2.6 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 11.6V20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Bunga<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="options">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Pilihan bouquet<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="pricing">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15.5 7.5c0-1.6-1.6-2.5-3.5-2.5s-3.5.9-3.5 2.5S10 10 12 10.5s3.5 1 3.5 2.5-1.6 2.5-3.5 2.5-3.5-.9-3.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Harga<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="customers">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6s4.9 1.6 5.5 4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M16 6.2a3 3 0 010 5.6M17.5 18.6c-.2-1.5-.7-2.6-1.5-3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Pelanggan<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="payments">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 10.5h17" stroke="currentColor" stroke-width="1.4"/><path d="M7 14.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Semak bayaran<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="delivery">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 7.5h9v9h-9z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12.5 10.5h4l3 3v3h-7z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="16.5" cy="18" r="1.8" stroke="currentColor" stroke-width="1.3"/></svg>
+          Penghantaran<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="notifications">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5a6 6 0 0112 0c0 4 1.5 5.5 1.5 5.5H4.5S6 13.5 6 9.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 18.5a2 2 0 004 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Notifikasi<span class="count" hidden></span>
+        </button>
+        <button type="button" data-section="settings">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.4"/><path d="M12 3.5v2.2M12 18.3v2.2M4.9 7.8l1.9 1.1M17.2 15.1l1.9 1.1M4.9 16.2l1.9-1.1M17.2 8.9l1.9-1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Tetapan<span class="count" hidden></span>
+        </button>
+      </nav>
+
+      <div class="sidebar__foot">
+        <span>Mod pratonton — data contoh</span>
+        <a href="/index.html">Lihat laman pelanggan</a>
+        <a href="/seller/login.html">Log keluar</a>
+      </div>
+    </aside>
+
+    <main class="main" id="view" tabindex="-1"></main>
+  </div>
+
+  <div class="drawer" id="orderDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer__panel">
+      <div class="drawer__head">
+        <div>
+          <p class="eyebrow" style="margin-bottom:.25rem">Butiran pesanan</p>
+          <h2 id="drawerTitle" style="font-size:1.4rem">—</h2>
+        </div>
+        <button class="icon-btn" type="button" id="closeDrawer" aria-label="Tutup butiran">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="statusToast" role="status" aria-live="polite">
+    <strong data-toast-title>Belum tersedia</strong>
+    <span data-toast-text></span>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/seller-data.js"></script>
+  <script src="/js/seller.js"></script>
+</body>
+</html>

@@ -8,7 +8,11 @@
 
   var data = window.BLOOMIFY_SAMPLE;
   var C = window.BloomifyCards;
+  var DS = window.BloomifyData;
   if (!data || !C) return;
+
+  var items = [];          // diisi oleh data-source
+  var source = "sample";   // "sample" | "api"
 
   var grid = document.getElementById("catalogueGrid");
   var empty = document.getElementById("catalogueEmpty");
@@ -37,14 +41,14 @@
   }
 
   function render() {
-    var items = sorted(data.catalogue.filter(matches));
+    var list = sorted(items.filter(matches));
 
-    grid.innerHTML = items.map(function (it) {
+    grid.innerHTML = list.map(function (it) {
       return C.bouquet(it, { href: "/customer/bouquet.html?id=" + encodeURIComponent(it.id) });
     }).join("");
 
-    empty.hidden = items.length !== 0;
-    countEl.textContent = items.length + " daripada " + data.catalogue.length + " bouquet contoh";
+    empty.hidden = list.length !== 0;
+    countEl.textContent = list.length + " daripada " + items.length + " bouquet contoh";
     if (resetBtn) resetBtn.hidden = !(state.q || state.occasion !== "Semua" || state.sort !== "default");
   }
 
@@ -82,5 +86,25 @@
     });
   }
 
-  render();
+  var reset2 = document.querySelector("[data-reset-filters]");
+  if (reset2) reset2.addEventListener("click", function () { if (resetBtn) resetBtn.click(); });
+
+  function paintSource() {
+    var badge = document.getElementById("catalogueSource");
+    if (!badge) return;
+    badge.textContent = source === "api" ? "Katalog langsung" : "Data contoh";
+    badge.className = "tag " + (source === "api" ? "tag--plain" : "tag--sample");
+  }
+
+  function boot() {
+    if (!DS) { items = data.catalogue; render(); return; }
+    DS.catalogue().then(function (res) {
+      items = res.items || [];
+      source = res.source;
+      paintSource();
+      render();
+    });
+  }
+
+  boot();
 })();

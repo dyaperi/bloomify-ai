@@ -105,7 +105,7 @@
 
       <div class="results-line">
         <p id="resultCount" aria-live="polite">6 daripada 6 bouquet contoh</p>
-        <span class="tag tag--sample">Data contoh</span>
+        <span class="tag tag--sample" id="catalogueSource">Data contoh</span>
       </div>
 
       <div class="grid-catalogue" id="catalogueGrid"></div>
@@ -119,7 +119,7 @@
         </span>
         <h3>Tiada bouquet sepadan</h3>
         <p>Cuba kata kunci lain atau set semula penapis untuk melihat semua rekaan.</p>
-        <button class="btn btn--ghost btn--sm" type="button" onclick="document.getElementById('clearFilters').click()">
+        <button class="btn btn--ghost btn--sm" type="button" data-reset-filters>
           Set semula penapis
         </button>
       </div>
@@ -188,6 +188,7 @@
   <script src="/js/ui.js"></script>
   <script src="/js/sample-data.js"></script>
   <script src="/js/cards.js"></script>
+  <script src="/js/data-source.js"></script>
   <script src="/js/page-katalog.js"></script>
 </body>
 </html>

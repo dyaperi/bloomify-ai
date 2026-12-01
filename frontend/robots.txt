@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /seller/
+Disallow: /customer/reka-saya
+Disallow: /customer/sejarah
+Disallow: /customer/profil
+Disallow: /customer/notifikasi
+Disallow: /customer/bayaran
+Disallow: /customer/checkout
+Disallow: /customer/sebut-harga
+Disallow: /customer/jejak
+
+Sitemap: https://bloomify-ai.vercel.app/sitemap.xml
