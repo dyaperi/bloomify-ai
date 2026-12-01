@@ -1126,6 +1126,54 @@ Kedua-duanya diuji: `bash -n` / `ast.parse` lulus; mod pratonton keluar tanpa ke
 
 ---
 
+
+## Entri 017 — Setup n8n Automatik DILAKSANAKAN (REST API)
+
+- **Tarikh:** 1 Disember 2026
+- **Kaedah:** Public REST API (`/api/v1/...`), bukan MCP.
+- **Kunci:** `N8N_API_KEY` dalam `.env` (JWT 289 aksara). Nilai dalam env proses
+  adalah **basi** (26 aksara) — skrip membaca nilai terkini daripada fail `.env`.
+
+### Dilaksanakan
+
+| Langkah | Hasil |
+|---|---|
+| Ujian baca `GET /api/v1/workflows` | 200 |
+| Cipta Data Table | **17/17** (16 dicipta + 1 sedia ada) |
+| Import workflow | **16/16**, semua `active = false` |
+| Placeholder | **0 baki** (diganti dalam memori, fail repo tidak diubah) |
+| Duplikasi | tiada (26 workflow: 16 Bloomify + 10 workshop) |
+| Workshop | **tidak disentuh** — 10 workflow asal kekal |
+
+### Penemuan penting
+
+1. **`POST /api/v1/workflows` menolak medan `active`** → HTTP 400. Medan itu mesti
+   ditinggalkan; workflow dicipta tidak aktif secara lalai.
+2. **`/api/v1/projects` → 403** — folder tidak boleh ditetapkan melalui API.
+3. **`/api/v1/credentials` → 403** — credential tidak boleh dibaca.
+4. **n8n mengikat credential sendiri.** Semua 20 nod yang mempunyai `credentials.name`
+   tanpa `id` telah diikat kepada `Header Auth account` (id `aV4ROmCV6ZOxAJ12`) —
+   kredensial **workshop**. Ikatan itu dibuangkan pada 16 workflow (PUT) supaya tiada
+   kredensial lain tersalah guna.
+
+### Keadaan akhir
+
+| Perkara | Nilai |
+|---|---|
+| Data Table | 17, ID dalam `n8n/ids.json` |
+| Workflow | 16, `active = false` |
+| Credential pada nod | **tiada** — perlu dipilih manual |
+| Webhook | tidak aktif (workflow tidak aktif) |
+| Kos AI | 0 |
+
+### Manual yang tinggal
+
+1. Pilih 4 credential pada nod (20 nod, ~15 minit)
+2. (Pilihan) pindahkan 16 workflow ke folder `Bloomify AI`
+3. Uji `/bloomify/catalogue` selepas mengaktifkan WF02
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |

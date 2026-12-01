@@ -1,5 +1,13 @@
 # Panduan Import n8n — Bloomify AI
 
+> **STATUS: TELAH DILAKSANAKAN pada 1 Disember 2026 melalui Public REST API.**
+> 17 Data Table dicipta, 16 workflow diimport (semua **tidak aktif**).
+> Panduan ini kekal sebagai rujukan untuk credential dan pengesahan.
+>
+> **Folder:** Public API tidak membenarkan penempatan folder (`/api/v1/projects`
+> → 403). Workflow diimport di peringkat atas. Pindahkan ke folder `Bloomify AI`
+> secara manual jika perlu — kerja UI, ~1 minit.
+
 **Semua workflow belum diuji.** Ikut urutan ini; jangan anggap ia berfungsi sehingga anda
 melihat execution yang berjaya sendiri.
 
@@ -71,6 +79,25 @@ Untuk setiap entri dalam `tables`:
 Baki 10 jadual boleh dicipta kemudian tanpa menyekat ujian awal.
 
 ---
+
+## 2a. Keadaan selepas import
+
+| Perkara | Status |
+|---|---|
+| 17 Data Table | ✅ dicipta |
+| 16 workflow | ✅ diimport, **active = false** |
+| ID sebenar | dalam `n8n/ids.json` (tidak di-commit) |
+| Placeholder | ✅ tiada baki |
+| Credential | ❌ **tiada ikatan** — lihat di bawah |
+
+### Mengapa credential kosong
+
+API `/api/v1/credentials` pulangkan **403** dengan kunci ini, jadi skrip tidak dapat
+membaca senarai credential anda. Semasa import, n8n mengikat **semua 20 nod** kepada
+satu credential sedia ada bernama `Header Auth account` — iaitu kredensial **workshop**,
+bukan Bloomify. Ikatan itu telah **dibuangkan** supaya tiada kredensial lain tersalah guna.
+
+Anda perlu pilih credential pada setiap nod (n8n menandanya merah).
 
 ## 2b. Senarai jadual terperinci
 
