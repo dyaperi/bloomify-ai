@@ -49,50 +49,64 @@ window.BloomifyAPI = (function () {
   ApiError.prototype = Object.create(Error.prototype);
 
   function isConfigured() {
-    return Boolean(CFG.apiBase);
+    /* apiBase kosong = guna proksi same-origin /api/n8n (lalai produksi). */
+    return Boolean(CFG.apiBase || "/api/n8n");
   }
 
-  /* Tiada sesi pengguna disimpan dalam pelayar pada peringkat ini.
-     Fungsi ini wujud supaya pemanggil tidak menganggap auth sedia ada. */
+  /* Sesi disimpan oleh auth-service; di-cache di sini untuk panggilan pantas. */
+  var _session = null;
+
   function getSession() {
-    return null;
+    return _session;
+  }
+
+  function refreshSession() {
+    var A = window.BloomifyAuth;
+    if (!A || !A.configured) { _session = null; return Promise.resolve(null); }
+    return A.getSession().then(function (s) { _session = s || null; return _session; });
   }
 
   function call(name, payload) {
-    var _ep = ENDPOINTS[name];
-    if (_ep && _ep.live === false) {
+    var ep = ENDPOINTS[name];
+    if (!ep) {
+      return Promise.reject(new ApiError("UNKNOWN_ENDPOINT", "Endpoint tidak dikenali: " + name));
+    }
+    if (ep.live === false) {
       return Promise.reject(new ApiError(
         "NOT_IMPLEMENTED",
         "Endpoint " + name + " belum mempunyai workflow n8n.",
         { endpoint: name }
       ));
     }
-    var ep = ENDPOINTS[name];
-    if (!ep) {
-      return Promise.reject(new ApiError("UNKNOWN_ENDPOINT", "Endpoint tidak dikenali: " + name));
-    }
     if (!isConfigured()) {
-      return Promise.reject(
-        new ApiError(
-          "NOT_CONFIGURED",
-          "Backend belum disambung. Endpoint " + ep.method + " " + ep.path + " belum tersedia.",
-          { endpoint: name }
-        )
-      );
-    }
-    if (ep.auth && !getSession()) {
-      return Promise.reject(
-        new ApiError("AUTH_REQUIRED", "Log masuk diperlukan untuk " + ep.path + ".", { endpoint: name })
-      );
+      return Promise.reject(new ApiError(
+        "NOT_CONFIGURED",
+        "Backend belum disambung. Endpoint " + ep.method + " " + ep.path + " belum tersedia.",
+        { endpoint: name }
+      ));
     }
 
-    var url = CFG.apiBase.replace(/\/$/, "") + ep.path;
-    var options = {
-      method: ep.method,
-      headers: { "Content-Type": "application/json" },
-      credentials: "omit"
-    };
-    if (payload && ep.method !== "GET") options.body = JSON.stringify(payload);
+    return refreshSession().then(function (session) {
+      if (ep.auth && !session) {
+        throw new ApiError("AUTH_REQUIRED", "Log masuk diperlukan untuk " + ep.path + ".", { endpoint: name });
+      }
+
+      var token = session ? session.access_token : null;
+      var url = CFG.apiBase.replace(/\/$/, "") + ep.path;
+      var options = {
+        method: ep.method,
+        headers: { "Content-Type": "application/json" },
+        credentials: "omit"
+      };
+
+      if (ep.method === "GET") {
+        if (token) url += (url.indexOf("?") === -1 ? "?" : "&") + "access_token=" + encodeURIComponent(token);
+      } else {
+        /* access_token dihantar dalam badan: WF01 membacanya dari situ. */
+        var body = Object.assign({}, payload || {});
+        if (token) body.access_token = token;
+        options.body = JSON.stringify(body);
+      }
 
     return fetch(url, options).then(function (res) {
       return res.json().catch(function () {
@@ -107,6 +121,7 @@ window.BloomifyAPI = (function () {
         }
         return body;
       });
+    });
     });
   }
 

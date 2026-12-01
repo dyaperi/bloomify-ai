@@ -100,3 +100,4 @@ n8n/apply-report.json
 # Kredensial demo (jangan commit)
 bloomify-demo-accounts.txt
 *credentials*.txt
+n8n/credentials.json
