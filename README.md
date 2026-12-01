@@ -90,12 +90,12 @@ Rujuk `references/security-rules.md` dalam skill untuk senarai penuh.
 |---|---|---|
 | 1 | Read-only audit | ✅ Selesai |
 | 1.5 | Project initialisation | ✅ Selesai |
-| — | Konfigurasi Google Gemini API & Supabase | ⏸ Menunggu pengguna |
+| — | Konfigurasi Google Gemini API & Supabase | ⏸ Menunggu verifikasi MCP |
 | 2 | Data/auth foundation (real Supabase Auth — tiada mock) | ⏸ Belum mula |
 | 3 | Catalogue/pricing/design | ⏸ Belum mula |
 | 4 | Orders/quotes | ⏸ Belum mula |
 | 5 | Payments/fulfilment | ⏸ Belum mula |
-| 6 | Frontend | ⏸ Belum mula |
+| 6 | Frontend | 🟡 **Landing page siap** — halaman lain belum |
 | 7 | Notifications/settings | ⏸ Belum mula |
 | 8 | E2E/security test, GitHub repo & Vercel deploy | ⏸ Belum mula |
 

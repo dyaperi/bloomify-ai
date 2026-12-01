@@ -324,6 +324,73 @@ MFA untuk seller, kunci Gemini pada mesin tempatan, Vercel/`gh` CLI.
 
 ---
 
+## Entri 007 — Landing Page (frontend awal)
+
+- **Tarikh:** 1 Disember 2026
+- **Mod:** Implementasi frontend sahaja. Tiada workflow, Data Table, API atau deploy.
+- **Sebab:** n8n MCP tidak stabil (HTTP 429) — kerja beralih ke frontend mengikut arahan pengguna.
+
+### Fail dicipta
+
+| Fail | Saiz | Peranan |
+|---|---|---|
+| `frontend/index.html` | 18.3 KB | Landing page (entri Vercel) |
+| `frontend/css/global.css` | 9.6 KB | Design token, reset, tipografi, butang |
+| `frontend/css/customer.css` | 19.0 KB | Gaya seksyen landing |
+| `frontend/css/responsive.css` | 6.7 KB | Media queries + print |
+| `frontend/js/sample-data.js` | 4.3 KB | **Data contoh** 6 bouquet (dilabel jelas) |
+| `frontend/js/landing.js` | 14.2 KB | Render kad, nav, reveal, toast |
+| `frontend/assets/images/hero-bouquet.svg` | 17.9 KB | Ilustrasi bouquet (grafik SVG) |
+| `frontend/assets/logo/bloom-mark.svg` | 0.7 KB | Logo mark |
+
+**Jumlah:** 8 fail baharu, 116 KB. Direktori `customer/` dan `seller/` kekal kosong (halaman belum dibina).
+
+### Seksyen
+
+Navigation · Hero · Ribbon majlis · Katalog (6 kad, horizontal snap) · AI Bouquet Studio (panel plum) ·
+Cara ia berfungsi (4 langkah) · CTA · Footer.
+
+### Kepatuhan reka bentuk
+
+- Palet diluluskan sahaja: lavender `#CDB4DB`, sage `#B8D8BA`, soft pink `#F5CDD5`, cream `#FFF8ED`, deep plum `#40384C`.
+- Tipografi: Cormorant Garamond (display) + Inter (body), dengan fallback Georgia/system-ui jika fon gagal dimuat.
+- Tiada fail AI atau pembayaran disimulasi. Butang ke halaman belum siap memaparkan toast status yang jujur.
+- Semua harga dilabel "Anggaran contoh"; setiap kad mempunyai badge "Data contoh".
+
+### Ujian dijalankan (pelayar sebenar, Chromium)
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| FE-01 | Semua aset dimuat (HTTP 200) | PASS — 8/8 |
+| FE-02 | Ralat konsol | PASS — 0 ralat |
+| FE-03 | Kad katalog dijana | PASS — 6 kad, 18 swatch |
+| FE-04 | Imej dimuat dengan alt | PASS — 3/3, semua ada `alt` |
+| FE-05 | Hierarki heading | PASS — h1 → h2 → h3, tiada lonjakan |
+| FE-06 | Desktop 1440×900 | PASS — tiada overflow mendatar |
+| FE-07 | Mudah alih 390×844 | PASS — `scrollWidth` = `innerWidth` |
+| FE-08 | Nav mudah alih | PASS — `aria-expanded` bertukar, panel legap penuh |
+| FE-09 | Butang scroll katalog | PASS — 0 → 302 px; `prev` disabled pada awal |
+| FE-10 | Penjajaran kad dengan container | PASS — 16 px = 16 px (dibaiki daripada 0 px) |
+| FE-11 | Toast status | PASS — muncul dengan teks yang jelas |
+| FE-12 | `lang="ms"`, skip link | PASS |
+
+### Pepijat ditemui & dibaiki semasa ujian
+
+1. **`scroll-snap` menggeser trek 16 px** → kad pertama terpotong. Dibaiki guna `scroll-padding-inline` + `scroll-margin-inline-start`.
+2. **Panel nav mudah alih tidak legap / tidak full-bleed** → dibaiki guna `calc(-50vw + 50%)` + latar legap.
+3. **Bar pengumuman terlipat dua baris** pada mudah alih → segmen ketiga disembunyikan ≤640 px.
+4. **Ilustrasi awal kelihatan seperti cincin rata** → enjin bunga ditulis semula tiga kali (elips → kelopak tirus → kelopak lebar berlapis) + pembalut kertas.
+5. **Bunga pucat pada palet cerah** → tambah medan `artBase` per item untuk kontras.
+
+### Belum dibuat
+
+- Halaman `customer/` lain (login, katalog penuh, studio, checkout) — belum ada.
+- `frontend/js/config.js`, `api.js`, `auth.js` — sengaja tidak dicipta (tiada mock auth).
+- `frontend/index.html` belum disambung ke mana-mana API.
+- Deploy Vercel — belum.
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |
