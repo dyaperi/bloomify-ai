@@ -1,0 +1,120 @@
+{
+  "name": "Bloomify AI — WF02 Catalogue Retrieval",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "bloomify/catalogue",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "https://bloomify-ai.vercel.app"
+        }
+      },
+      "id": "4413ca00-4531-4efa-a905-1b31bc2ec95b",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: { request_id: 'req-' + Date.now() } }];"
+      },
+      "id": "bb5f0158-f60e-4183-b0e6-dfea58e71506",
+      "name": "Normalise",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "getMany",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BLOOMIFY_TABLE_FLOWERS"
+        }
+      },
+      "id": "a6048591-be1e-4926-b5a0-faf5402487d8",
+      "name": "Flowers",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 200,
+        "responseBody": "={{ { \"success\": true, \"data\": { \"items\": $json } } }}"
+      },
+      "id": "163e40f0-defa-41ce-949a-c431a82cfdb9",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise": {
+      "main": [
+        [
+          {
+            "node": "Flowers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flowers": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "bloomify": {
+      "version": "1.0",
+      "status": "untested",
+      "generated": "2026-12-01",
+      "note": "Dijana secara tempatan. BELUM diimport dan BELUM diuji pada instans n8n."
+    }
+  },
+  "tags": []
+}

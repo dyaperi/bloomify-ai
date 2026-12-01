@@ -1,0 +1,194 @@
+{
+  "generated": "2026-12-01",
+  "instance": "https://n8n.demoappchat.com",
+  "folder": "Bloomify AI",
+  "count": 16,
+  "workflows": [
+    {
+      "file": "WF01-authentication-validation.json",
+      "name": "Bloomify AI — WF01 Authentication Validation",
+      "route": "Sub-workflow",
+      "auth": "internal",
+      "credential": "Tiada webhook",
+      "tables": [],
+      "desc": "Dipanggil oleh semua workflow lain",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF02-catalogue-retrieval.json",
+      "name": "Bloomify AI — WF02 Catalogue Retrieval",
+      "route": "GET /bloomify/catalogue",
+      "auth": "awam",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "FLOWERS"
+      ],
+      "desc": "Katalog bunga",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF03-catalogue-management.json",
+      "name": "Bloomify AI — WF03 Catalogue Management",
+      "route": "POST /bloomify/seller/catalogue",
+      "auth": "seller",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "FLOWERS"
+      ],
+      "desc": "Kemas kini katalog",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF04-ai-bouquet-generation.json",
+      "name": "Bloomify AI — WF04 AI Bouquet Generation",
+      "route": "POST /bloomify/design/generate",
+      "auth": "customer",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [],
+      "desc": "Jana imej (Gemini + DeepSeek)",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF05-ai-bouquet-refinement.json",
+      "name": "Bloomify AI — WF05 AI Bouquet Refinement",
+      "route": "POST /bloomify/design/refine",
+      "auth": "customer",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [],
+      "desc": "Halus imej (Gemini)",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF06-price-estimation.json",
+      "name": "Bloomify AI — WF06 Price Estimation",
+      "route": "POST /bloomify/price/estimate",
+      "auth": "awam",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "FLOWERS"
+      ],
+      "desc": "Anggaran harga",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF08-order-creation.json",
+      "name": "Bloomify AI — WF08 Order Creation",
+      "route": "POST /bloomify/orders/create",
+      "auth": "customer",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "ORDERS"
+      ],
+      "desc": "Cipta pesanan",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF09-order-retrieval.json",
+      "name": "Bloomify AI — WF09 Order Retrieval",
+      "route": "GET /bloomify/orders/history",
+      "auth": "customer",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "ORDERS"
+      ],
+      "desc": "Sejarah pesanan",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF10-quotation-management.json",
+      "name": "Bloomify AI — WF10 Quotation Management",
+      "route": "POST /bloomify/seller/quotation",
+      "auth": "seller",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "QUOTATIONS"
+      ],
+      "desc": "Sebut harga",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF11-quotation-response.json",
+      "name": "Bloomify AI — WF11 Quotation Response",
+      "route": "POST /bloomify/quotation/respond",
+      "auth": "customer",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "QUOTATIONS"
+      ],
+      "desc": "Terima/tolak sebut harga",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF12-receipt-analysis.json",
+      "name": "Bloomify AI — WF12 Receipt Analysis",
+      "route": "POST /bloomify/payment/upload",
+      "auth": "customer",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "RECEIPTS"
+      ],
+      "desc": "Ekstrak resit (vision)",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF13-payment-verification.json",
+      "name": "Bloomify AI — WF13 Payment Verification",
+      "route": "POST /bloomify/seller/payment/verify",
+      "auth": "seller",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "PAYMENTS"
+      ],
+      "desc": "Pengesahan bayaran manual",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF15-order-status-update.json",
+      "name": "Bloomify AI — WF15 Order Status Update",
+      "route": "POST /bloomify/seller/order/update",
+      "auth": "seller",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "ORDERS"
+      ],
+      "desc": "Peralihan status",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF16-order-tracking.json",
+      "name": "Bloomify AI — WF16 Order Tracking",
+      "route": "GET /bloomify/orders/track",
+      "auth": "customer",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "ORDERS"
+      ],
+      "desc": "Penjejakan",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF17-notification-management.json",
+      "name": "Bloomify AI — WF17 Notification Management",
+      "route": "GET /bloomify/notifications",
+      "auth": "customer",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "NOTIFICATIONS"
+      ],
+      "desc": "Notifikasi in-app",
+      "status": "UNTESTED — belum diimport"
+    },
+    {
+      "file": "WF19-seller-dashboard.json",
+      "name": "Bloomify AI — WF19 Seller Dashboard",
+      "route": "GET /bloomify/seller/dashboard",
+      "auth": "seller",
+      "credential": "Bloomify Webhook Secret",
+      "tables": [
+        "ORDERS"
+      ],
+      "desc": "Agregat dashboard",
+      "status": "UNTESTED — belum diimport"
+    }
+  ]
+}

@@ -582,6 +582,117 @@ loading (spinner/skeleton), empty (6 tempat), error (borang + ralat fail), disab
 
 ---
 
+
+## Entri 010 — Fasa A–F: Seller Dashboard, Auth, n8n, Integrasi, Deploy Readiness
+
+- **Tarikh:** 1 Disember 2026
+- **Mod:** Implementasi autonomi. **Tiada** workflow n8n dicipta, **tiada** deploy, **tiada** push,
+  **tiada** panggilan AI berbayar.
+
+### Fasa A — Seller Dashboard (SIAP, diuji)
+
+| Fail | Peranan |
+|---|---|
+| `seller/login.html` | Log masuk penjual + medan MFA (format sahaja) |
+| `seller/dashboard.html` | Shell: sidebar 12 seksyen + drawer butiran |
+| `css/seller.css` | Gaya dashboard (tokens sama) |
+| `js/seller-data.js` | Data contoh (8 pesanan, 10 bunga, 5 pelanggan…) |
+| `js/seller.js` | Router + 12 renderer + drawer |
+| `js/page-seller-login.js` | Pengesahan borang |
+
+Seksyen: Ringkasan · Pesanan · Butiran pesanan · Sebut harga · Bunga · Pilihan bouquet ·
+Harga · Pelanggan · Semak bayaran · Penghantaran · Notifikasi · Tetapan.
+
+**Pemisahan AI vs manusia:** panel bayaran menunjukkan "Ekstrak AI (tidak mengesahkan)" dan
+"Pengesahan bank (manual)" sebagai dua blok berasingan.
+
+### Fasa B — Supabase Auth & Storage (DITULIS, BELUM DIUJI)
+
+| Fail | Kandungan |
+|---|---|
+| `js/auth-service.js` | ES module; daftar, log masuk, log keluar, reset, Google, tetamu, MFA, peranan |
+| `js/auth-guard.js` | Penjaga halaman `data-require-auth` / `data-require-seller` |
+| `docs/supabase-setup.sql` | Profil, trigger, polisi RLS, 3 bucket private + polisi storan |
+
+**BLOCKER:** `supabaseUrl` dan `supabasePublishableKey` belum diterima. Tanpa nilai ini:
+- Klien tidak dicipta
+- Semua fungsi memulangkan `{ ok:false, reason:"not_configured" }`
+- Halaman akaun memaparkan sepanduk "mod pratonton" — **tidak menyekat** (elak penyekatan palsu)
+
+**Belum diuji:** daftar, log masuk, pengesahan e-mel, reset, MFA, Google, RLS, signed URL.
+
+### Fasa C — n8n (DIJANA, BELUM DIIMPORT)
+
+Satu semakan MCP terkawal: tool registry **tidak memuatkan** tool n8n → dihentikan mengikut arahan.
+
+Dijana secara tempatan:
+- `n8n/workflows/*.json` — **16 workflow** (WF01, 02, 03, 04, 05, 06, 08, 09, 10, 11, 12, 13, 15, 16, 17, 19)
+- `n8n/data-tables/schema.json` — 17 jadual
+- `n8n/manifest.json`, `n8n/workflows/README.md`, `docs/n8n-import-guide.md`
+
+**Semua berstatus `UNTESTED`.** Tiada satu pun dijalankan.
+
+Kawalan yang dibina ke dalam definisi: webhook `headerAuth`, WF01 di hadapan setiap route
+peribadi, semakan peralihan status pada WF15, WF12 sentiasa `payment_confirmed: false`.
+
+### Fasa D — DeepSeek & Gemini (DITAKRIF, TIADA PANGGILAN)
+
+WF04/WF05/WF12 mengandungi nod HTTP ke DeepSeek dan Gemini dengan nota kos.
+**Tiada permintaan dihantar.** Kelulusan diperlukan sebelum sebarang ujian berbayar.
+
+Tidak disahkan: ketersediaan model, kuota, harga sebenar, kualiti output.
+
+### Fasa E — Integrasi (SEBAHAGIAN)
+
+- `js/data-source.js` — memilih API atau data contoh; **tiada kejayaan palsu**
+- `customer/katalog.html` memaparkan badge "Data contoh" / "Katalog langsung" mengikut sumber
+- Halaman lain masih membaca `sample-data.js` (belum ada endpoint sebenar untuk disambung)
+- Query string checkout masih membawa spesifikasi reka bentuk (bukan data peribadi).
+  **Hutang teknikal:** perlu diganti dengan `design_id` apabila `/design/save` berfungsi.
+
+### Fasa F — Vercel (SEDIA, BELUM DEPLOY)
+
+- `frontend/vercel.json` — CSP, X-Frame-Options, nosniff, Referrer-Policy, cache aset, noindex `/seller/`
+- `frontend/robots.txt`
+- `docs/vercel-deploy.md` — senarai semak + Site URL Supabase + CORS
+
+### Ujian dijalankan
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| F-01 | 18 halaman × 3 lebar (390/768/1440) | PASS — 54 muatan, 0 ralat konsol, 0 × 404, 0 overflow |
+| F-02 | 17 pautan dalaman | PASS — semua 200 |
+| F-03 | Aset `src` | PASS — semua 200 |
+| F-04 | 12 seksyen dashboard | PASS — semua render, 0 ralat |
+| F-05 | Drawer butiran pesanan | PASS — buka/tutup, fokus dipulihkan |
+| F-06 | Penapis + carian pesanan | PASS — 8 → 1 baris |
+| F-07 | Tindakan tulis dashboard | PASS — notis muncul, toggle revert, tiada data berubah |
+| F-08 | Auth guard tanpa Supabase | PASS — sepanduk pratonton, tiada redirect, 0 ralat |
+| F-09 | JSON workflow (16) | PASS — skema sah, sambungan konsisten, tiada corak rahsia |
+| F-10 | Imbasan rahsia seluruh repo | PASS — tiada kunci dalam fail yang di-commit |
+
+**Tidak diuji:** Supabase Auth, RLS, storan, WF01–WF19, Gemini/DeepSeek, Vercel.
+Ujian ini **tidak** dilaporkan PASS.
+
+### Pepijat dibaiki
+
+1. Angka KPI "1" terbaca seperti huruf "I" (Cormorant old-style figures) → `font-variant-numeric: lining-nums`.
+2. `onclick` inline dalam katalog menyekat CSP → diganti dengan listener.
+3. Rujukan "Reben Reben satin" dalam ringkasan checkout (dibaiki lebih awal, disahkan semula).
+
+### Blocker & hutang teknikal
+
+| # | Perkara | Kesan |
+|---|---|---|
+| 1 | Supabase URL + publishable key belum diterima | Semua auth tidak boleh diuji |
+| 2 | MCP n8n tidak tersedia | Workflow tidak diimport |
+| 3 | Gemini/DeepSeek belum diuji | Kualiti & kos tidak diketahui |
+| 4 | Data Table bukan transaksional | Risiko tempahan slot berganda (TC17) |
+| 5 | Query string checkout | Perlu `design_id` selepas design/save |
+| 6 | WF07/14/18/20/21/22/23 belum dibina | Ciri berkaitan belum lengkap |
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |

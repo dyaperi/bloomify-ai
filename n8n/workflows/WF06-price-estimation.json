@@ -1,0 +1,145 @@
+{
+  "name": "Bloomify AI — WF06 Price Estimation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bloomify/price/estimate",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "https://bloomify-ai.vercel.app"
+        }
+      },
+      "id": "3a45931a-d6e5-417a-ae99-f9daaf93b702",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const b = $json;\nconst items = Array.isArray(b.items) ? b.items : [];\nif (!items.length) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'items kosong' } } }];\nconst bad = items.find(i => !i.flower_id || !Number.isInteger(i.quantity) || i.quantity <= 0 || i.quantity > 200);\nif (bad) return [{ json: { success: false, error: { code: 'BAD_QUANTITY', message: 'kuantiti tidak sah' } } }];\nreturn [{ json: { ...b, request_id: b.request_id || 'req-' + Date.now() } }];"
+      },
+      "id": "3758c712-0b8d-4d3c-911e-dc4f06cfbf26",
+      "name": "Validate Components",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "getMany",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BLOOMIFY_TABLE_FLOWERS"
+        }
+      },
+      "id": "8472a27e-b5d3-4e46-982e-4b3304479c6f",
+      "name": "Flower Prices",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Harga diambil daripada Data Table, bukan daripada klien.\nconst prices = {};\nfor (const row of $('Flower Prices').all()) {\n  const j = row.json;\n  prices[j.flower_id] = Number(j.unit_price_sen) || 0;\n}\nconst input = $('Validate Components').item.json;\nlet total = 0;\nconst lines = [];\nfor (const it of input.items) {\n  const unit = prices[it.flower_id];\n  if (unit == null) return [{ json: { success: false, error: { code: 'UNKNOWN_FLOWER', message: it.flower_id } } }];\n  const amount = unit * it.quantity;\n  lines.push({ flower_id: it.flower_id, quantity: it.quantity, unit_price_sen: unit, amount_sen: amount });\n  total += amount;\n}\ntotal += Number(input.size_add_sen || 0) + Number(input.wrap_add_sen || 0) + Number(input.ribbon_add_sen || 0) + Number(input.card_add_sen || 0);\nreturn [{ json: { success: true, request_id: input.request_id, data: { lines, total_sen: total, is_estimate: true } } }];"
+      },
+      "id": "db553f72-31ec-48a4-aac3-ad471b329514",
+      "name": "Compute Estimate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 200,
+        "responseBody": "={{ { \"success\": true, \"data\": $json.data, \"request_id\": $json.request_id } }}"
+      },
+      "id": "697d6200-3981-4424-a7fd-b757ee058d41",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Components",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Components": {
+      "main": [
+        [
+          {
+            "node": "Flower Prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flower Prices": {
+      "main": [
+        [
+          {
+            "node": "Compute Estimate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Estimate": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "bloomify": {
+      "version": "1.0",
+      "status": "untested",
+      "generated": "2026-12-01",
+      "note": "Dijana secara tempatan. BELUM diimport dan BELUM diuji pada instans n8n."
+    }
+  },
+  "tags": []
+}

@@ -1,0 +1,231 @@
+{
+  "name": "Bloomify AI — WF10 Quotation Management",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bloomify/seller/quotation",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "https://bloomify-ai.vercel.app"
+        }
+      },
+      "id": "32d9e5e9-cd5f-4901-a0ff-354e3ab554a1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "BLOOMIFY_WF01_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "access_token",
+              "type": "string"
+            },
+            {
+              "name": "required_role",
+              "type": "string"
+            },
+            {
+              "name": "action",
+              "type": "string"
+            }
+          ]
+        },
+        "mode": "once"
+      },
+      "id": "8fd9df9d-b4e7-4e47-b18c-33ce3aeb9317",
+      "name": "Auth Check",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "29ff745e-341d-4d76-84b3-f3b2355aa0c9",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "02bb3d98-1555-4269-b504-c8d0be67fdd0",
+      "name": "Authorised?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const b = $json;\nif (!b.order_id) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'order_id diperlukan' } } }];\nif (!Number.isInteger(b.final_price_sen) || b.final_price_sen <= 0) {\n  return [{ json: { success: false, error: { code: 'BAD_PRICE', message: 'final_price_sen integer sen diperlukan' } } }];\n}\nif (b.approval_status && !['pending','accepted','rejected'].includes(b.approval_status)) {\n  return [{ json: { success: false, error: { code: 'BAD_STATUS', message: 'approval_status tidak sah' } } }];\n}\nreturn [{ json: { ...b, approval_status: 'pending', version: Number(b.version) || 1 } }];"
+      },
+      "id": "feaaf921-5919-42c9-aab3-9666ebb031ee",
+      "name": "Validate Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BLOOMIFY_TABLE_QUOTATIONS"
+        }
+      },
+      "id": "6f7ebbc1-4791-4fc7-80ad-7f9f5b504738",
+      "name": "Data Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 200,
+        "responseBody": "={{ { \"success\": true, \"data\": $json, \"request_id\": $request_id } }}"
+      },
+      "id": "a4bff0e1-9049-4acd-bd47-4aafe822859e",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 401,
+        "responseBody": "={{ { \"success\": false, \"error\": { \"code\": \"AUTH_FAILED\", \"message\": \"Token atau peranan tidak sah.\" }, \"request_id\": $request_id } }}"
+      },
+      "id": "91a9b898-2a2f-4ad0-bf05-5606eb269512",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Check": {
+      "main": [
+        [
+          {
+            "node": "Authorised?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorised?": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Input": {
+      "main": [
+        [
+          {
+            "node": "Data Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Table": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "bloomify": {
+      "version": "1.0",
+      "status": "untested",
+      "generated": "2026-12-01",
+      "note": "Dijana secara tempatan. BELUM diimport dan BELUM diuji pada instans n8n."
+    }
+  },
+  "tags": []
+}

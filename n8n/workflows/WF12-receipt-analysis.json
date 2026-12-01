@@ -1,0 +1,293 @@
+{
+  "name": "Bloomify AI — WF12 Receipt Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bloomify/payment/upload",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "https://bloomify-ai.vercel.app"
+        }
+      },
+      "id": "acadfa26-b437-4daa-b107-0f318a0708fa",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "BLOOMIFY_WF01_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "access_token",
+              "type": "string"
+            },
+            {
+              "name": "required_role",
+              "type": "string"
+            },
+            {
+              "name": "action",
+              "type": "string"
+            }
+          ]
+        },
+        "mode": "once"
+      },
+      "id": "e555db14-46e4-40da-8d14-ccaa695b6636",
+      "name": "Auth Check",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "3371d4ed-959c-45d0-8bbb-902cc249104b",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c4facc16-1ce1-4090-873d-29925b4d4635",
+      "name": "Authorised?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const b = $json;\nif (!b.order_id || !b.file_base64) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'order_id dan fail diperlukan' } } }];\nif (b.mime !== 'image/jpeg' && b.mime !== 'image/png' && b.mime !== 'application/pdf') {\n  return [{ json: { success: false, error: { code: 'BAD_FILE_TYPE' } } }];\n}\nif (Number(b.size_bytes) > 5 * 1024 * 1024) return [{ json: { success: false, error: { code: 'FILE_TOO_LARGE' } } }];\nreturn [{ json: { ...b, receipt_id: 'rcp-' + Date.now() } }];"
+      },
+      "id": "d67d0afb-e40f-4fc0-8d15-273ef7f329dd",
+      "name": "Validate Upload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [ { parts: [ { text: \"Ekstrak jumlah, rujukan, tarikh dan bank daripada resit ini. Pulangkan JSON sahaja. Jangan mengesahkan pembayaran.\" }, { inlineData: { mimeType: $json.mime, data: $json.file_base64 } } ] } ], generationConfig: { responseMimeType: \"application/json\" } }) }}"
+      },
+      "id": "c27523b0-ecdd-4d51-8fbd-d02863df1136",
+      "name": "Gemini — Extract Fields",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "Ekstrak sahaja. Hasil AI BUKAN pengesahan bayaran."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const raw = $json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\nlet extracted;\ntry { extracted = JSON.parse(raw); } catch (e) { extracted = { parse_error: true, raw }; }\nconst input = $('Validate Upload').item.json;\nconst expected = Number(input.expected_amount_sen) || null;\nconst actual = Number(extracted.amount_sen ?? extracted.amount ?? 0) || null;\nconst mismatch = expected != null && actual != null && Math.abs(expected - actual) > 0;\nreturn [{ json: { receipt_id: input.receipt_id, order_id: input.order_id,\n  extracted, validation_status: mismatch ? 'amount_mismatch' : 'pending_manual_review',\n  expected_amount_sen: expected, actual_amount_sen: actual,\n  payment_confirmed: false } }];"
+      },
+      "id": "6b9a2646-db9c-43b6-907e-ade086489d5b",
+      "name": "Flag Discrepancies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "BLOOMIFY_TABLE_RECEIPTS"
+        }
+      },
+      "id": "ad02d7cd-3b9f-4f32-815f-0eb20e918493",
+      "name": "Save Receipt",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 200,
+        "responseBody": "={{ { \"success\": true, \"data\": { \"receipt_id\": $json.receipt_id, \"status\": \"menunggu semakan manual\", \"payment_confirmed\": false }, \"request_id\": $request_id } }}"
+      },
+      "id": "74f8ebdc-7614-4126-867b-bd5bb0a6c2eb",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 401,
+        "responseBody": "={{ { \"success\": false, \"error\": { \"code\": \"AUTH_FAILED\", \"message\": \"Token atau peranan tidak sah.\" }, \"request_id\": $request_id } }}"
+      },
+      "id": "1a5f8794-64b3-4e76-80ae-cc5edf8dfeb1",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Check": {
+      "main": [
+        [
+          {
+            "node": "Authorised?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorised?": {
+      "main": [
+        [
+          {
+            "node": "Validate Upload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Upload": {
+      "main": [
+        [
+          {
+            "node": "Gemini — Extract Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini — Extract Fields": {
+      "main": [
+        [
+          {
+            "node": "Flag Discrepancies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flag Discrepancies": {
+      "main": [
+        [
+          {
+            "node": "Save Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Receipt": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "bloomify": {
+      "version": "1.0",
+      "status": "untested",
+      "generated": "2026-12-01",
+      "note": "Dijana secara tempatan. BELUM diimport dan BELUM diuji pada instans n8n."
+    }
+  },
+  "tags": []
+}

@@ -1,0 +1,491 @@
+{
+  "generated": "2026-12-01",
+  "note": "Skema cadangan — padankan dengan Data Table sebenar sebelum import.",
+  "tables": [
+    {
+      "name": "Bloomify_flowers",
+      "columns": [
+        {
+          "name": "flower_id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "colour",
+          "type": "string"
+        },
+        {
+          "name": "unit_price_sen",
+          "type": "number"
+        },
+        {
+          "name": "image_path",
+          "type": "string"
+        },
+        {
+          "name": "availability",
+          "type": "boolean"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_materials",
+      "columns": [
+        {
+          "name": "material_id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "type": "string"
+        },
+        {
+          "name": "price_sen",
+          "type": "number"
+        },
+        {
+          "name": "availability",
+          "type": "boolean"
+        },
+        {
+          "name": "image_path",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_guest_sessions",
+      "columns": [
+        {
+          "name": "session_id",
+          "type": "string"
+        },
+        {
+          "name": "auth_user_id",
+          "type": "string"
+        },
+        {
+          "name": "expires_at",
+          "type": "string"
+        },
+        {
+          "name": "generation_count",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_designs",
+      "columns": [
+        {
+          "name": "design_id",
+          "type": "string"
+        },
+        {
+          "name": "owner_id",
+          "type": "string"
+        },
+        {
+          "name": "specification_json",
+          "type": "string"
+        },
+        {
+          "name": "image_path",
+          "type": "string"
+        },
+        {
+          "name": "estimated_price_sen",
+          "type": "number"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_design_revisions",
+      "columns": [
+        {
+          "name": "revision_id",
+          "type": "string"
+        },
+        {
+          "name": "design_id",
+          "type": "string"
+        },
+        {
+          "name": "instruction",
+          "type": "string"
+        },
+        {
+          "name": "image_path",
+          "type": "string"
+        },
+        {
+          "name": "revision_no",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_saved_designs",
+      "columns": [
+        {
+          "name": "saved_id",
+          "type": "string"
+        },
+        {
+          "name": "user_id",
+          "type": "string"
+        },
+        {
+          "name": "design_id",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_orders",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "string"
+        },
+        {
+          "name": "customer_id",
+          "type": "string"
+        },
+        {
+          "name": "design_id",
+          "type": "string"
+        },
+        {
+          "name": "customer_name",
+          "type": "string"
+        },
+        {
+          "name": "contact",
+          "type": "string"
+        },
+        {
+          "name": "order_status",
+          "type": "string"
+        },
+        {
+          "name": "request_id",
+          "type": "string"
+        },
+        {
+          "name": "whatsapp_consent",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_order_items",
+      "columns": [
+        {
+          "name": "item_id",
+          "type": "string"
+        },
+        {
+          "name": "order_id",
+          "type": "string"
+        },
+        {
+          "name": "catalogue_id",
+          "type": "string"
+        },
+        {
+          "name": "item_type",
+          "type": "string"
+        },
+        {
+          "name": "quantity",
+          "type": "number"
+        },
+        {
+          "name": "unit_price_sen",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_quotations",
+      "columns": [
+        {
+          "name": "quotation_id",
+          "type": "string"
+        },
+        {
+          "name": "order_id",
+          "type": "string"
+        },
+        {
+          "name": "version",
+          "type": "number"
+        },
+        {
+          "name": "estimated_price_sen",
+          "type": "number"
+        },
+        {
+          "name": "final_price_sen",
+          "type": "number"
+        },
+        {
+          "name": "delivery_fee_sen",
+          "type": "number"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        },
+        {
+          "name": "approval_status",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_payments",
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "string"
+        },
+        {
+          "name": "order_id",
+          "type": "string"
+        },
+        {
+          "name": "quotation_id",
+          "type": "string"
+        },
+        {
+          "name": "amount_sen",
+          "type": "number"
+        },
+        {
+          "name": "reference_no",
+          "type": "string"
+        },
+        {
+          "name": "payment_status",
+          "type": "string"
+        },
+        {
+          "name": "verified_by",
+          "type": "string"
+        },
+        {
+          "name": "verified_at",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_receipts",
+      "columns": [
+        {
+          "name": "receipt_id",
+          "type": "string"
+        },
+        {
+          "name": "payment_id",
+          "type": "string"
+        },
+        {
+          "name": "file_path",
+          "type": "string"
+        },
+        {
+          "name": "extracted_json",
+          "type": "string"
+        },
+        {
+          "name": "validation_status",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_deliveries",
+      "columns": [
+        {
+          "name": "delivery_id",
+          "type": "string"
+        },
+        {
+          "name": "order_id",
+          "type": "string"
+        },
+        {
+          "name": "method",
+          "type": "string"
+        },
+        {
+          "name": "recipient_name",
+          "type": "string"
+        },
+        {
+          "name": "recipient_contact",
+          "type": "string"
+        },
+        {
+          "name": "address",
+          "type": "string"
+        },
+        {
+          "name": "slot_id",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_time_slots",
+      "columns": [
+        {
+          "name": "slot_id",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        },
+        {
+          "name": "time",
+          "type": "string"
+        },
+        {
+          "name": "capacity",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_notifications",
+      "columns": [
+        {
+          "name": "notification_id",
+          "type": "string"
+        },
+        {
+          "name": "recipient_id",
+          "type": "string"
+        },
+        {
+          "name": "order_id",
+          "type": "string"
+        },
+        {
+          "name": "event",
+          "type": "string"
+        },
+        {
+          "name": "channel",
+          "type": "string"
+        },
+        {
+          "name": "message",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "provider_message_id",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_order_status_history",
+      "columns": [
+        {
+          "name": "history_id",
+          "type": "string"
+        },
+        {
+          "name": "order_id",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "actor_id",
+          "type": "string"
+        },
+        {
+          "name": "updated_at",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_business_settings",
+      "columns": [
+        {
+          "name": "setting_id",
+          "type": "string"
+        },
+        {
+          "name": "setting_name",
+          "type": "string"
+        },
+        {
+          "name": "setting_value",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Bloomify_design_jobs",
+      "columns": [
+        {
+          "name": "job_id",
+          "type": "string"
+        },
+        {
+          "name": "owner_id",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "request_id",
+          "type": "string"
+        },
+        {
+          "name": "result_design_id",
+          "type": "string"
+        },
+        {
+          "name": "error_code",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}

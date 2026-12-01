@@ -34,14 +34,16 @@ bloomify-ai/
 │   ├── customer/                katalog, bouquet, studio, login, register,
 │   │                            reka-saya, checkout, sebut-harga, bayaran,
 │   │                            jejak, sejarah, profil, notifikasi
-│   ├── seller/                  (belum dibina)
+│   ├── seller/                  login.html, dashboard.html (12 seksyen)
 │   ├── css/                     global.css, customer.css, responsive.css
-│   ├── js/                      config, api, ui, cards, sample-data,
-│   │                            landing + page-*.js
+│   ├── js/                      config, api, ui, cards, data-source,
+│   │                            auth-service (ESM), auth-guard,
+│   │                            seller-data, seller, page-*.js
 │   └── assets/                  images/, icons/, logo/
 ├── n8n/
-│   ├── workflows/               Export JSON workflow (TANPA secret)
-│   └── data-tables/             Skema Data Table
+│   ├── workflows/               16 workflow importable (BELUM diimport)
+│   ├── data-tables/             Skema 17 jadual
+│   └── manifest.json            Indeks workflow + status
 ├── docs/                        implementation log, pelan WF01, kredit imej
 ├── .env.example
 ├── .gitignore
@@ -92,7 +94,11 @@ Rujuk `references/security-rules.md` dalam skill untuk senarai penuh.
 
 | Lapisan | Status |
 |---|---|
-| Frontend (HTML/CSS/JS) | ✅ Siap — 13 halaman pelanggan |
+| Frontend pelanggan | ✅ 13 halaman |
+| Seller dashboard | ✅ 12 seksyen (satu halaman dinamik) |
+| Supabase Auth (modul) | 🟡 Ditulis, **belum diuji** — kunci belum diterima |
+| n8n workflows | 🟡 16 fail dijana, **belum diimport/diuji** |
+| Gemini / DeepSeek | ❌ Tiada panggilan dibuat |
 | Data contoh | ✅ `js/sample-data.js` (dilabel jelas) |
 | Kontrak API | ✅ Didokumenkan dalam `js/api.js` |
 | Supabase Auth | ❌ Belum dikonfigurasi — borang mengesahkan format sahaja |
@@ -111,11 +117,11 @@ memaparkan notis yang jelas.
 | 1 | Read-only audit | ✅ Selesai |
 | 1.5 | Project initialisation | ✅ Selesai |
 | — | Konfigurasi Google Gemini API & Supabase | ⏸ Menunggu verifikasi MCP |
-| 2 | Data/auth foundation (real Supabase Auth — tiada mock) | ⏸ Belum mula |
+| 2 | Data/auth foundation (real Supabase Auth — tiada mock) | 🟡 Modul siap, menunggu kunci |
 | 3 | Catalogue/pricing/design | ⏸ Belum mula |
 | 4 | Orders/quotes | ⏸ Belum mula |
 | 5 | Payments/fulfilment | ⏸ Belum mula |
-| 6 | Frontend pelanggan | 🟡 **13 halaman siap** — backend belum disambung |
+| 6 | Frontend pelanggan + penjual | 🟡 **Siap, 25 halaman/seksyen** — backend belum disambung |
 | 7 | Notifications/settings | ⏸ Belum mula |
 | 8 | E2E/security test, GitHub repo & Vercel deploy | ⏸ Belum mula |
 

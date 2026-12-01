@@ -1,0 +1,158 @@
+{
+  "name": "Bloomify AI — WF01 Authentication Validation",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "123e58e8-ed93-4608-84ae-43f0b1c2a4bd",
+      "name": "When called",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $json;\nconst token = input.access_token;\nconst required = input.required_role || 'customer';\nif (!token || typeof token !== 'string' || token.length < 20) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: required } }];\n}\nreturn [{ json: { ...input, token, required_role: required } }];"
+      },
+      "id": "ac8c9ade-d516-4d12-b10c-6ee5a6e2115f",
+      "name": "Check Token Present",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SUPABASE_URL }}/auth/v1/user",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        }
+      },
+      "id": "89f23a65-8001-4fed-a786-217f8f77e6f0",
+      "name": "Verify With Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "Header Authorization: Bearer <token> dan apikey mesti ditetapkan melalui credential/nod HTTP."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const user = $json.id ? $json : null;\nconst prev = $('Check Token Present').item.json;\nif (!user) {\n  return [{ json: { success: false, error: { code: 'AUTH_INVALID_TOKEN' } } }];\n}\nconst meta = user.app_metadata || {};\nconst role = meta.role || (user.is_anonymous ? 'guest' : 'customer');\nconst required = prev.required_role;\n\nlet ok = true, code = null;\nif (required === 'seller' && role !== 'seller') { ok = false; code = 'AUTH_FORBIDDEN_ROLE'; }\nif (required !== 'seller' && required !== 'any' && role !== required) { ok = false; code = 'AUTH_FORBIDDEN_ROLE'; }\n\nreturn [{ json: { success: ok, error: code ? { code } : null,\n  user_id: user.id, role, email: user.email || null, required_role: required } }];"
+      },
+      "id": "25d43a26-df21-42d5-8bfb-d7dc172a13c3",
+      "name": "Map Identity & Role",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "b1",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "3aa362cf-87b7-4db6-bcad-f09f9800cca3",
+      "name": "Permit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When called": {
+      "main": [
+        [
+          {
+            "node": "Check Token Present",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Token Present": {
+      "main": [
+        [
+          {
+            "node": "Verify With Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify With Supabase": {
+      "main": [
+        [
+          {
+            "node": "Map Identity & Role",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Identity & Role": {
+      "main": [
+        [
+          {
+            "node": "Permit?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "bloomify": {
+      "version": "1.0",
+      "status": "untested",
+      "generated": "2026-12-01",
+      "note": "Dijana secara tempatan. BELUM diimport dan BELUM diuji pada instans n8n."
+    }
+  },
+  "tags": []
+}

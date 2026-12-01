@@ -1,0 +1,300 @@
+{
+  "name": "Bloomify AI — WF04 AI Bouquet Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bloomify/design/generate",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {
+          "allowedOrigins": "https://bloomify-ai.vercel.app"
+        }
+      },
+      "id": "b01470c6-dcff-4520-84b8-3b89ef89bad2",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "BLOOMIFY_WF01_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "access_token",
+              "type": "string"
+            },
+            {
+              "name": "required_role",
+              "type": "string"
+            },
+            {
+              "name": "action",
+              "type": "string"
+            }
+          ]
+        },
+        "mode": "once"
+      },
+      "id": "b1befc0a-5f84-4644-b314-b779a764db3d",
+      "name": "Auth Check",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "bfba0e77-fd6d-41cb-8f95-50002878125f",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a21ed8df-ed0a-406c-be29-9aa53a650d24",
+      "name": "Authorised?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const b = $json;\nif (!Array.isArray(b.items) || !b.items.length) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'items kosong' } } }];\nif (b.items.length > 12) return [{ json: { success: false, error: { code: 'TOO_MANY_FLOWERS', message: 'maksimum 12 jenis bunga' } } }];\nconst qty = b.items.reduce((n, i) => n + (Number(i.quantity) || 0), 0);\nif (qty > 60) return [{ json: { success: false, error: { code: 'TOO_MANY_STEMS', message: 'maksimum 60 tangkai' } } }];\nreturn [{ json: { ...b, job_id: 'job-' + Date.now(), request_id: b.request_id || 'req-' + Date.now() } }];"
+      },
+      "id": "018612f8-454a-450d-b6d2-027a8db8eee4",
+      "name": "Validate Spec",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"deepseek-chat\", messages: [ { role: \"system\", content: \"Anda penyusun prompt imej bouquet. Pulangkan JSON ringkas sahaja: {prompt, palette, notes}. Jangan tentukan harga.\" }, { role: \"user\", content: JSON.stringify($json.spec) } ], response_format: { type: \"json_object\" } }) }}"
+      },
+      "id": "79f1f618-48d6-4eca-a345-172705deac4d",
+      "name": "DeepSeek — Prompt Prep",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "Guna credential DeepSeek n8n. Hanya menyediakan prompt — bukan harga, bukan kelulusan."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash-image:generateContent",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [ { parts: [ { text: $json.choices[0].message.content } ] } ], generationConfig: { imageConfig: { aspectRatio: \"4:5\" } } }) }}"
+      },
+      "id": "e54583e0-59f9-40e3-9592-93864ce24757",
+      "name": "Gemini — Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "notes": "Header x-goog-api-key melalui credential. Kos dikenakan — perlu kelulusan pemilik."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const img = $json.candidates?.[0]?.content?.parts?.find(p => p.inlineData);\nconst job = $('Validate Spec').item.json;\nreturn [{ json: { success: !!img, job_id: job.job_id, request_id: job.request_id,\n  image_base64: img ? img.inlineData.data : null, mime: img ? img.inlineData.mimeType : null,\n  status: img ? 'completed' : 'failed', error: img ? null : { code: 'IMAGE_FAILED' } } }];"
+      },
+      "id": "337d45c8-b3b5-42f1-982e-ed43981f16ff",
+      "name": "Prepare Job Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 200,
+        "responseBody": "={{ { \"success\": $json.success, \"data\": { \"job_id\": $json.job_id, \"status\": $json.status }, \"request_id\": $json.request_id } }}"
+      },
+      "id": "f7a2bbd7-fdf1-4c7e-81cd-ab033352c2f4",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 401,
+        "responseBody": "={{ { \"success\": false, \"error\": { \"code\": \"AUTH_FAILED\", \"message\": \"Token atau peranan tidak sah.\" }, \"request_id\": $request_id } }}"
+      },
+      "id": "ecf69b31-e46d-4a6c-b05e-3fb830a666d3",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Check": {
+      "main": [
+        [
+          {
+            "node": "Authorised?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorised?": {
+      "main": [
+        [
+          {
+            "node": "Validate Spec",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Spec": {
+      "main": [
+        [
+          {
+            "node": "DeepSeek — Prompt Prep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek — Prompt Prep": {
+      "main": [
+        [
+          {
+            "node": "Gemini — Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini — Image": {
+      "main": [
+        [
+          {
+            "node": "Prepare Job Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Job Result": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "bloomify": {
+      "version": "1.0",
+      "status": "untested",
+      "generated": "2026-12-01",
+      "note": "Dijana secara tempatan. BELUM diimport dan BELUM diuji pada instans n8n."
+    }
+  },
+  "tags": []
+}
