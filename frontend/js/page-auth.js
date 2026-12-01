@@ -39,10 +39,27 @@
     provider_disabled: "Provider ini belum diaktifkan dalam Supabase."
   };
 
+  /* Sebahagian ralat Supabase tidak membawa kod — padankan mesej. */
+  var PATTERNS = [
+    [/rate limit/i, "Terlalu banyak e-mel dihantar. Cuba lagi selepas beberapa minit."],
+    [/already registered|already exists|user already/i, "Akaun dengan e-mel ini sudah wujud. Cuba log masuk."],
+    [/invalid login credentials/i, "E-mel atau kata laluan tidak betul."],
+    [/email not confirmed/i, MESSAGES.email_not_confirmed],
+    [/invalid email|email address .* invalid/i, "Alamat e-mel tidak diterima. Gunakan e-mel sebenar."],
+    [/password should be|weak password/i, "Kata laluan terlalu lemah. Gunakan sekurang-kurangnya 8 aksara."],
+    [/anonymous.*disabled|anonymous_provider_disabled/i, MESSAGES.anonymous_provider_disabled],
+    [/provider is not enabled|unsupported provider/i, "Provider ini belum diaktifkan dalam Supabase."]
+  ];
+
   function humanError(err, fallback) {
     if (!err) return fallback;
     var code = err.code || err.error_code || "";
-    return MESSAGES[code] || err.message || fallback;
+    if (code && MESSAGES[code]) return MESSAGES[code];
+    var msg = err.message || "";
+    for (var i = 0; i < PATTERNS.length; i++) {
+      if (PATTERNS[i][0].test(msg)) return PATTERNS[i][1];
+    }
+    return msg || fallback;
   }
 
   function waitForAuth() {
@@ -249,13 +266,32 @@
       });
     }
 
-    /* Google */
+    /* Google — hanya jika provider benar-benar diaktifkan */
     var google = document.getElementById("googleBtn");
     if (google) {
       google.removeAttribute("data-notice");
-      google.addEventListener("click", function () {
-        auth.signInWithGoogle().then(function (res) {
-          if (!res.ok) showNotice(humanError(res, "Log masuk Google gagal."));
+      google.setAttribute("aria-disabled", "true");
+      auth.providers().then(function (p) {
+        var on = Boolean(p && p.google);
+        if (!on) {
+          google.setAttribute("aria-disabled", "true");
+          google.classList.add("is-disabled");
+          google.textContent = "Google — belum diaktifkan";
+        } else {
+          google.removeAttribute("aria-disabled");
+          google.classList.remove("is-disabled");
+        }
+      });
+      google.addEventListener("click", function (e) {
+        e.preventDefault();
+        auth.providers().then(function (p) {
+          if (!p || !p.google) {
+            showNotice("Log masuk Google belum diaktifkan pada projek Supabase. Gunakan e-mel dan kata laluan.");
+            return;
+          }
+          auth.signInWithGoogle().then(function (res) {
+            if (!res.ok) showNotice(humanError(res, "Log masuk Google gagal."));
+          });
         });
       });
     }

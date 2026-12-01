@@ -62,8 +62,44 @@ Setiap fail workflow mengandungi token berikut. Ganti dengan nilai sebenar sebel
 | `BLOOMIFY_TABLE_NOTIFICATIONS` | ID Data Table `Bloomify_notifications` |
 | `BLOOMIFY_WF01_ID` | ID workflow WF01 selepas ia diimport |
 
-**Cara paling mudah:** buka folder `n8n/workflows` dalam VS Code → `Ctrl+Shift+H` →
-cari & ganti setiap token merentas semua fail.
+### Cara disyorkan — skrip
+
+Jangan ganti secara manual; 7 token merentas 13 fail mudah tersilap.
+
+```bash
+# 1. Semak apa yang belum diisi
+python n8n/tools/set-ids.py --check
+
+# 2. Cipta n8n/ids.json (TIDAK di-commit — sudah dalam .gitignore)
+cat > n8n/ids.json <<'JSON'
+{
+  "BLOOMIFY_WF01_ID": "<id workflow WF01>",
+  "BLOOMIFY_TABLE_FLOWERS": "<id jadual>",
+  "BLOOMIFY_TABLE_ORDERS": "<id jadual>",
+  "BLOOMIFY_TABLE_QUOTATIONS": "<id jadual>",
+  "BLOOMIFY_TABLE_PAYMENTS": "<id jadual>",
+  "BLOOMIFY_TABLE_RECEIPTS": "<id jadual>",
+  "BLOOMIFY_TABLE_NOTIFICATIONS": "<id jadual>"
+}
+JSON
+
+# 3. Pratonton dahulu
+python n8n/tools/set-ids.py --map n8n/ids.json --dry-run
+
+# 4. Tulis
+python n8n/tools/set-ids.py --map n8n/ids.json
+
+# 5. Sahkan tiada baki
+python n8n/tools/set-ids.py --check
+```
+
+Langkah 5 mesti mencetak **"Tiada placeholder"** sebelum anda mula import.
+
+> `BLOOMIFY_WF01_ID` hanya boleh diisi **selepas** WF01 diimport. Import WF01 dahulu,
+> salin ID-nya, kemudian jalankan skrip, kemudian import selebihnya.
+
+**Alternatif manual:** VS Code → `Ctrl+Shift+H` → cari & ganti merentas `n8n/workflows`.
+Risiko: terlepas fail, atau ganti separa (contoh `BLOOMIFY_TABLE_ORDERS` terpotong).
 
 ---
 

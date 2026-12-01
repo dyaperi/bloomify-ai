@@ -785,6 +785,84 @@ Anggaran: satu reka bentuk + 3 penghalusan ≈ **$0.16** (~RM 0.67 pada 4.15).
 
 ---
 
+
+## Entri 012 — Semakan Keselamatan SQL + Auth Penjual Sebenar
+
+- **Tarikh:** 1 Disember 2026
+- **Keputusan pemilik:** **Option A** — pengesahan e-mel dikekalkan.
+- **Had kadar e-mel:** TIDAK dinaikkan. **Pengesahan e-mel:** TIDAK dimatikan.
+- **Panggilan AI berbayar:** 0.
+
+### Semakan keselamatan `supabase-setup.sql` → v2
+
+| ID | Isu | Keterukan | Pembetulan |
+|---|---|---|---|
+| K-01 | `profiles.role` boleh dinaikkan pengguna jika geran dipulihkan | Kritikal | Lajur `role` **dibuang**; peranan hanya dari `app_metadata` |
+| K-02 | Penjual boleh baca resit tanpa MFA | Kritikal | `is_seller()` memerlukan `aal = aal2` |
+| T-01 | Pengguna sedia ada tiada profil | Tinggi | Blok backfill `insert … select from auth.users` |
+| T-02 | Tiada had saiz/jenis fail | Tinggi | 5 MB + senarai MIME setiap bucket |
+| S-01 | Tetamu boleh muat naik resit | Sederhana | `is_anonymous_user() = false` |
+| S-02 | Tiada perlindungan penyalahgunaan tetamu | Sederhana | Trigger kuota 5 fail / 24 jam |
+
+Risiko diterima (didokumen): penjual boleh baca **semua** resit (MVP satu-florist);
+data pesanan berada dalam n8n Data Tables, bukan Postgres — pengasingan bergantung pada
+semakan pemilikan workflow.
+
+Laporan penuh: `docs/security-review-supabase.md`
+
+### Ujian auth sebenar (akaun sintetik, Option A)
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| S-12 | Reset kata laluan melalui UI | PASS — permintaan sampai ke Supabase; had kadar → mesej BM |
+| S-13 | Daftar semula dengan e-mel sedia ada | PASS — had kadar → mesej BM |
+| S-14 | Pemetaan ralat tanpa `code` | PASS — padanan mesej ditambah (`rate limit`, `already registered`, dll) |
+| S-15 | Logik penjual: seller+aal2 | PASS — dibenarkan |
+| S-16 | Logik penjual: seller+aal1 | PASS — `mfa_required` |
+| S-17 | Logik penjual: customer+aal2 | PASS — `not_seller` |
+| S-18 | Logik penjual: token rosak / tiada sesi | PASS — ditolak |
+| S-19 | Provider Google dimatikan | PASS — butang menyemak `/auth/v1/settings`, papar mesej, **tiada redirect** |
+| S-20 | Dashboard penjual tanpa sesi | PASS — `/seller/login.html?reason=no_session` |
+| S-21 | 4 halaman akaun tanpa sesi | PASS — redirect ke login dengan `next` |
+| S-22 | Regresi 12 halaman awam | PASS — 0 ralat, 0 overflow |
+
+### Perubahan kod
+
+| Fail | Perubahan |
+|---|---|
+| `js/auth-service.js` | + `providers()`, `verifyMfa()`, `enrollTotp()` |
+| `js/page-seller-login.js` | Ditulis semula: log masuk sebenar + peranan + TOTP |
+| `js/seller-guard.js` | **Baharu** — dashboard hanya untuk seller + aal2 |
+| `js/page-auth.js` | Padanan mesej ralat tanpa kod; Google disemak sebelum redirect |
+| `customer/login.html` | Buang dakwaan lapuk "tiada sesi dicipta" |
+| `seller/login.html` | Medan MFA tersembunyi; muat modul auth |
+| `seller/dashboard.html` | Muat `auth-service` + `seller-guard` |
+| `docs/supabase-setup.sql` | v2 hardened |
+| `docs/security-review-supabase.md` | **Baharu** |
+| `docs/gemini-test-plan.md` | **Baharu** — kelulusan kos belum diberi |
+| `scripts/gemini-smoke.sh` | **Baharu** — menolak berjalan tanpa `--yes` |
+| `n8n/tools/set-ids.py` | **Baharu** — isi placeholder, `--check` / `--dry-run` |
+| `docs/n8n-import-guide.md` | Langkah ganti placeholder dikemas kini |
+
+### Penyediaan tanpa eksekusi
+
+- **Gemini:** skrip diuji dengan `bash -n` dan larian tanpa `--yes` (keluar dengan pesan
+  "TIDAK DIJALANKAN"). Kos: $0.039/imej. **Tiada permintaan dihantar.**
+- **n8n:** `set-ids.py --check` mengesan 7 placeholder merentas 13 fail; `--dry-run`
+  disahkan. Tiada workflow diubah.
+
+### Blocker yang tinggal
+
+| # | Perkara | Tindakan |
+|---|---|---|
+| 1 | SQL v2 belum dijalankan | Pemilik: SQL Editor |
+| 2 | E-mel ujian belum disahkan | Pemilik: klik pautan dalam e-mel |
+| 3 | Tiada akaun penjual | Pemilik: daftar + set `app_metadata.role` + TOTP |
+| 4 | Anonymous & Google dimatikan | Pemilik: dashboard |
+| 5 | MCP n8n tiada | Import manual |
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |

@@ -127,6 +127,54 @@ async function signInAnonymously() {
   return { ok: true, session: data.session, user: data.user };
 }
 
+/* ---------- MFA TOTP ---------- */
+async function verifyMfa(code) {
+  if (!client) return notConfigured();
+  const list = await client.auth.mfa.listFactors();
+  if (list.error) return { ok: false, reason: "list_failed", error: list.error.message };
+  const factors = list.data.all || [];
+  const factor = factors.find(f => f.factor_type === "totp" && f.status === "verified") || factors[0];
+  if (!factor) return { ok: false, reason: "no_factor", error: "Tiada faktor MFA berdaftar." };
+
+  const { data, error } = await client.auth.mfa.challengeAndVerify({
+    factorId: factor.id,
+    code: String(code).trim()
+  });
+  if (error) return { ok: false, reason: "mfa_failed", code: error.code || null, error: error.message };
+  return { ok: true, session: data.session || null };
+}
+
+async function enrollTotp() {
+  if (!client) return notConfigured();
+  const { data, error } = await client.auth.mfa.enroll({ factorType: "totp" });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+}
+
+/* ---------- Provider tersedia (cache) ---------- */
+let settingsCache = null;
+
+async function providers() {
+  if (!configured) return null;
+  if (settingsCache) return settingsCache;
+  try {
+    const res = await fetch(`${CFG.supabaseUrl}/auth/v1/settings`, {
+      headers: { apikey: CFG.supabasePublishableKey }
+    });
+    if (!res.ok) return null;
+    const s = await res.json();
+    settingsCache = {
+      google: Boolean(s.external && s.external.google),
+      email: Boolean(s.external && s.external.email),
+      anonymous: Boolean(s.external && s.external.anonymous_users),
+      autoconfirm: Boolean(s.mailer_autoconfirm)
+    };
+    return settingsCache;
+  } catch (e) {
+    return null;
+  }
+}
+
 /* ---------- Peranan & MFA (UX sahaja) ---------- */
 function roleOf(user) {
   if (!user) return null;
@@ -169,7 +217,7 @@ const api = {
   signUp, signIn, signOut,
   requestPasswordReset, updatePassword,
   signInWithGoogle, signInAnonymously,
-  roleOf, assuranceOf, requireSeller, listMfaFactors
+  roleOf, assuranceOf, requireSeller, listMfaFactors, providers, verifyMfa, enrollTotp
 };
 
 window.BloomifyAuth = api;
@@ -179,5 +227,5 @@ export default api;
 export {
   configured, getSession, getUser, onChange, signUp, signIn, signOut,
   requestPasswordReset, updatePassword, signInWithGoogle, signInAnonymously,
-  roleOf, assuranceOf, requireSeller, listMfaFactors
+  roleOf, assuranceOf, requireSeller, listMfaFactors, providers, verifyMfa, enrollTotp
 };

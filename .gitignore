@@ -94,3 +94,5 @@ build/
 *.bak
 *.backup
 *.orig
+# Pemetaan ID khusus instance (jangan commit)
+n8n/ids.json
