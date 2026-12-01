@@ -17,9 +17,16 @@
     var list = read(ORD, null);
     if (!list) {
       list = [
-        { id: "BLM-1001", customer: "Aina Rahman", bouquet: "Hand-tied klasik · lavender · saiz M", estimate: 18150, status: "sebut_harga" },
-        { id: "BLM-1002", customer: "Farid Iskandar", bouquet: "Rustik hijau · sage · saiz L", estimate: 24500, status: "menunggu_pengesahan" },
-        { id: "BLM-1003", customer: "Nurul Huda", bouquet: "Romantik pastel · blush · saiz S", estimate: 13200, status: "semak_bayaran" }
+        { id: "BLM-2026-0141", customer: "Ahmad Faiz", bouquet: "Dusk Bloom", size: "L",
+          estimate: 24800, status: "sebut_harga" },
+        { id: "BLM-2026-0142", customer: "Nurul Aina", bouquet: "Sage Whisper", size: "M",
+          estimate: 18600, status: "sebut_harga" },
+        { id: "BLM-2026-0143", customer: "Farid Iskandar", bouquet: "Blush Sonata", size: "S",
+          estimate: 13200, status: "semak_bayaran" },
+        { id: "BLM-2026-0144", customer: "Hana Yusof", bouquet: "Ivory Calm", size: "L",
+          estimate: 26400, status: "semak_bayaran" },
+        { id: "BLM-2026-0145", customer: "Amir Hamzah", bouquet: "Plum Nocturne", size: "M",
+          estimate: 21900, status: "dalam_penyediaan" }
       ];
       write(ORD, list);
     }
@@ -107,31 +114,55 @@
   }
 
   /* ---------------- Dashboard penjual ---------------- */
-  function wireSeller() {
-    var btns = [].slice.call(document.querySelectorAll("button, a")).filter(function (b) {
-      return /sebut harga|lihat sebut harga|semak resit|kemas kini status|lihat pesanan/i.test(b.textContent || "");
-    });
-    if (!btns.length) return;
+  function isNav(el) {
+    return !!el.closest("nav, aside, [role=navigation], .sidebar, .sidebar__nav, header");
+  }
+  function isRowBlank(el) {
+    return !!el.closest("tr, li, .card, .row, [data-order-row]");
+  }
 
-    var list = orders();
-    btns.forEach(function (b, i) {
-      var o = list[i] || list[0];
-      var q = getQuote(o.id);
-      var label = q ? "Lihat Sebut Harga" : labelFor(o);
-      b.textContent = label;
-      b.setAttribute("data-demo-quote", o.id);
-      b.addEventListener("click", function (e) {
-        e.preventDefault();
-        var cur = getQuote(o.id);
-        modal(o, cur, function (payload) {
-          if (cur) payload.status = cur.status;
-          setQuote(o.id, payload);
-          if (payload.status === "pending") setStatus(o.id, "menunggu_pengesahan");
-          b.textContent = "Lihat Sebut Harga";
-          toast("Sebut harga dihantar", o.id + " · " + rm(payload.total) + " (demo)");
-        });
+  var SECTION_STATUS = {
+    "sebut harga": ["sebut_harga"],
+    "semak bayaran": ["semak_bayaran"],
+    "penghantaran": ["dalam_penyediaan"],
+    "pesanan": null
+  };
+
+  function currentSection() {
+    var active = document.querySelector(".sidebar__nav .is-active, .sidebar__nav [aria-current=page], nav .is-active");
+    return (active && active.textContent || "").toLowerCase().trim();
+  }
+
+  function wireSeller() {
+    /* Delegasi: butang baris dicipta semula setiap kali seksyen bertukar */
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest("#demoOrders button, [data-order-id] button, button[data-demo-quote]");
+      if (!b || isNav(b)) return;
+
+      var row = b.closest("[data-order-id]");
+      var id = row ? row.getAttribute("data-order-id") : b.getAttribute("data-demo-quote");
+      var order = id ? getOrder(id) : null;
+      if (!order) return;
+
+      e.preventDefault();
+      var cur = getQuote(order.id);
+      modal(order, cur, function (payload) {
+        if (cur) payload.status = cur.status;
+        setQuote(order.id, payload);
+        if (payload.status === "pending") setStatus(order.id, "menunggu_pengesahan");
+        renderPanel((currentSection() || "sebut harga").toLowerCase());
+        toast("Sebut harga dihantar", order.id + " · " + rm(payload.total) + " (demo)");
       });
     });
+
+    /* Tutup & reset modal apabila navigasi sidebar */
+    [].slice.call(document.querySelectorAll("nav button, nav a, .sidebar__nav button, .sidebar__nav a"))
+      .forEach(function (n) {
+        n.addEventListener("click", function () {
+          var m = document.getElementById("quoteModal");
+          if (m) { m.hidden = true; m.innerHTML = ""; }
+        });
+      });
   }
 
   /* ---------------- Halaman pelanggan ---------------- */
@@ -196,10 +227,68 @@
     console.log(t, m);
   }
 
+
+  /* Panel pesanan mengikut seksyen sidebar */
+  function renderPanel(sectionLabel) {
+    var host = document.getElementById("main") || document.body;
+    var map = {
+      "sebut harga": ["sebut_harga"],
+      "semak bayaran": ["semak_bayaran"],
+      "penghantaran": ["dalam_penyediaan"],
+      "pesanan": null
+    };
+    var key = Object.keys(map).filter(function (k) { return (sectionLabel || "").indexOf(k) !== -1; })[0];
+    var statuses = key ? map[key] : null;
+
+    var box = document.getElementById("demoOrders");
+    if (!box) {
+      box = document.createElement("section");
+      box.id = "demoOrders";
+      box.style.cssText = "margin:1rem 0";
+      host.insertBefore(box, host.firstElementChild);
+    }
+
+    if (!key) { box.innerHTML = ""; return; }
+
+    var rows = orders().filter(function (o) { return statuses.indexOf(o.status) !== -1; });
+    box.innerHTML =
+      '<p style="font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);margin:0 0 .4rem">DATA DEMO</p>' +
+      '<h3 style="font-family:var(--font-display);margin:.2rem 0 .8rem;color:var(--plum)">' +
+      (key.charAt(0).toUpperCase() + key.slice(1)) + " (" + rows.length + ")</h3>" +
+      (rows.length
+        ? '<table style="width:100%;border-collapse:collapse;font-size:.88rem">' +
+          '<thead><tr style="text-align:left;color:var(--text-faint);font-size:.75rem">' +
+          "<th style='padding:.4rem'>ID</th><th style='padding:.4rem'>Pelanggan</th>" +
+          "<th style='padding:.4rem'>Bouquet</th><th style='padding:.4rem'>Anggaran</th><th></th></tr></thead><tbody>" +
+          rows.map(function (o) {
+            return "<tr data-order-id='" + o.id + "' style='border-top:1px solid var(--lav-200)'>" +
+              "<td style='padding:.5rem .4rem'>" + o.id + "</td>" +
+              "<td style='padding:.5rem .4rem'>" + o.customer + "</td>" +
+              "<td style='padding:.5rem .4rem'>" + o.bouquet + " · " + (o.size || "M") + "</td>" +
+              "<td style='padding:.5rem .4rem'>" + rm(o.estimate) + "</td>" +
+              "<td style='padding:.5rem .4rem;text-align:right'>" +
+              "<button type='button' style='padding:.35rem .8rem;border-radius:999px;border:0;background:var(--plum);color:var(--cream);font:inherit;font-size:.8rem;cursor:pointer'>" +
+              (getQuote(o.id) ? "Lihat Sebut Harga" : labelFor(o)) + "</button></td></tr>";
+          }).join("") + "</tbody></table>"
+        : '<p style="color:var(--text-soft)">Tiada pesanan dalam status ini.</p>');
+  }
+
+  function wirePanel() {
+    var navs = [].slice.call(document.querySelectorAll("nav button, nav a, .sidebar__nav button, .sidebar__nav a"));
+    navs.forEach(function (n) {
+      n.addEventListener("click", function () {
+        var t = (n.textContent || "").toLowerCase();
+        setTimeout(function () { renderPanel(t); }, 30);
+      });
+    });
+    var active = document.querySelector(".sidebar__nav .is-active, nav .is-active, nav [aria-current=page]");
+    renderPanel(((active && active.textContent) || "sebut harga").toLowerCase());
+  }
+
   function init() {
     var page = document.body.getAttribute("data-page") || "";
     var isSeller = page.indexOf("seller") !== -1 || location.pathname.indexOf("/seller/") !== -1;
-    if (isSeller) wireSeller(); else renderCustomer();
+    if (isSeller) { wirePanel(); wireSeller(); } else renderCustomer();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
