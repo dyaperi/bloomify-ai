@@ -470,6 +470,118 @@ Cara ia berfungsi (4 langkah) · CTA · Footer.
 
 ---
 
+
+## Entri 009 — Fasa Batch: Frontend Pelanggan Lengkap (13 halaman)
+
+- **Tarikh:** 1 Disember 2026
+- **Mod:** Implementasi frontend sahaja. Tiada workflow n8n, Data Table, Supabase, deploy atau push.
+- **Asas reka bentuk:** Landing Page V2 diterima sebagai baseline (arahan pemilik projek).
+
+### Halaman siap (13 + landing)
+
+| # | Fail | Kandungan |
+|---|---|---|
+| 1 | `customer/katalog.html` | Katalog penuh — carian, penapis majlis, susunan, empty state |
+| 2 | `customer/bouquet.html` | Butiran bouquet (`?id=`) + not-found state |
+| 3 | `customer/login.html` | Log masuk Supabase (format sahaja) |
+| 4 | `customer/register.html` | Daftar akaun + consent WhatsApp |
+| 5 | `customer/studio.html` | Studio 6 seksyen + anggaran + pratonton |
+| 6 | `customer/reka-saya.html` | Reka tersimpan (empty state + contoh) |
+| 7 | `customer/checkout.html` | Permintaan pesanan + slot + ringkasan |
+| 8 | `customer/sebut-harga.html` | Sebut harga v1 + perbandingan anggaran |
+| 9 | `customer/bayaran.html` | Arahan bayaran + muat naik resit |
+| 10 | `customer/jejak.html` | Penjejakan + timeline 8 langkah |
+| 11 | `customer/sejarah.html` | Sejarah pesanan (empty + contoh) |
+| 12 | `customer/profil.html` | Profil + notifikasi + danger zone |
+| 13 | `customer/notifikasi.html` | Senarai notifikasi + tab penapis |
+
+Landing (`index.html`) dikemas kini: nav ke halaman sebenar, CTA "Mula Reka" ke
+`/customer/studio.html`, kad katalog boleh diklik ke butiran.
+
+### Modul kongsi baharu
+
+| Fail | Peranan |
+|---|---|
+| `js/config.js` | Konfigurasi awam sahaja; semua nilai kosong (tiada secret) |
+| `js/api.js` | 16 kontrak endpoint + `BloomifyAPI.call()` yang **menolak** jika backend tiada |
+| `js/ui.js` | Nav, header, reveal, toast, `formatRM`, pengesahan borang, `setBusy` |
+| `js/cards.js` | Render kad bouquet kongsi |
+| `js/page-*.js` | 11 skrip halaman |
+
+### Keadaan UI yang dilaksanakan
+
+loading (spinner/skeleton), empty (6 tempat), error (borang + ralat fail), disabled
+(refine, padam akaun, continue), success — success **hanya** untuk tindakan sebenar
+(pengesahan format). Tiada success palsu untuk pesanan, bayaran atau AI.
+
+### Peraturan bisnes yang dipelihara
+
+- Aliran: Reka → Permintaan → Semakan florist → Sebut harga → Penerimaan → Bayaran →
+  **Pengesahan manual** → Penyediaan → Pickup/Penghantaran → Selesai.
+- Anggaran harga dikira deterministik daripada harga bahan (sen), **bukan** oleh AI.
+- Muat naik resit **tidak** mengesahkan bayaran.
+- Tiada QR DuitNow atau nombor akaun rekaan.
+- Tiada mock login, tiada token hardcoded, tiada `localStorage`/`sessionStorage`.
+
+### Ujian dijalankan (Chromium, pelayar sebenar)
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| B-01 | 16 URL dimuat | PASS — 0 ralat konsol, 0 respons 404 |
+| B-02 | Kandungan dinamik | PASS — kad, butiran, opsyen studio, ringkasan checkout |
+| B-03 | Overflow 390 / 768 / 1440 | PASS — 14 halaman × 3 lebar, tiada overflow |
+| B-04 | Pautan dalaman (14) | PASS — semua HTTP 200 |
+| B-05 | Aset `src` | PASS — semua 200 |
+| B-06 | Pengesahan borang checkout | PASS — 6 medan ditanda, fokus ke medan pertama |
+| B-07 | Pengesahan log masuk | PASS — e-mel & panjang kata laluan |
+| B-08 | Tiada sesi / storan | PASS — `getSession()` null, localStorage 0, sessionStorage 0 |
+| B-09 | Jana imej = tiada imej palsu | PASS — tiada `<img>` dijana, mesej jujur |
+| B-10 | Muat naik resit: had saiz | PASS — 6 MB ditolak |
+| B-11 | Muat naik resit: jenis | PASS — `.txt` ditolak |
+| B-12 | Butang continue studio | PASS — `aria-disabled` sampai komponen lengkap |
+| B-13 | Aksesibiliti | PASS — 38 input berlabel, 0 butang ikon tanpa label, skip link pertama |
+| B-14 | `lang="ms"`, satu `h1` setiap halaman | PASS |
+
+### Pepijat ditemui & dibaiki
+
+1. **`[hidden]` tidak berkesan** pada `.alert`/`.field` (display:flex/grid menang) →
+   `[hidden]{display:none!important}` dalam `global.css`. Ini menyebabkan amaran
+   "tiada reka bentuk" muncul walaupun ada, dan medan alamat muncul untuk pickup.
+2. **Harga dibundarkan** — RM 4.50 dipaparkan "RM 5" → `formatRM` kini tunjuk
+   perpuluhan hanya apabila perlu.
+3. **Ralat fail muat naik dipadam sendiri** — `clearFile()` menetapkan
+   `fileError.hidden = true` selepas ralat ditetapkan → dipisahkan kepada `fail()`.
+4. **Menu mudah alih tiada log masuk** — butang disembunyikan ≤900px → pautan
+   "Reka Saya / Log masuk / Daftar" ditambah ke panel menu.
+5. **Handler berganda** — landing.js dan ui.js kedua-duanya mengendalikan nav/toast →
+   nav toggle membatalkan dirinya. landing.js dipermudah.
+6. **"Reben Reben satin"** — label berganda dalam ringkasan checkout.
+
+### Perkara yang masih menunggu backend
+
+| Ciri | Endpoint | Status |
+|---|---|---|
+| Katalog sebenar | `GET /catalogue` | Data contoh |
+| Jana imej | `POST /design/generate` | Tiada panggilan |
+| Halus imej | `POST /design/refine` | Butang disabled |
+| Simpan reka bentuk | `POST /design/save` | Notis log masuk |
+| Hantar pesanan | `POST /orders/create` | Tiada pesanan dicipta |
+| Sebut harga | `POST /quotation/respond` | Notis sahaja |
+| Muat naik resit | `POST /payment/upload` | Semakan pelayar sahaja |
+| Penjejakan | `GET /orders/track` | Timeline contoh |
+| Notifikasi | `GET /notifications` | Senarai contoh |
+| Profil | `PATCH /profile` | Tiada simpanan |
+
+### Batasan
+
+- Tiada akaun sebenar; semua halaman akaun menggunakan empty state + contoh berlabel.
+- Studio tidak menyimpan keadaan antara halaman — data dihantar ke checkout melalui
+  query string (bukan storan pelayar).
+- Tiada imej AI dijana; pratonton kekal kosong dengan penjelasan.
+- `frontend/seller/` masih kosong.
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |

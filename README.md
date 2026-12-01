@@ -5,7 +5,7 @@
 
 Sistem reka bentuk bouquet berkuasa AI dan pengurusan pesanan untuk perniagaan bouquet custom satu-florist (small/home-based).
 
-> **Status projek:** Project initialisation selesai. Tiada workflow, Data Table, backend atau frontend code dibina lagi.
+> **Status projek:** Frontend pelanggan siap (13 halaman). Backend n8n, Supabase Auth dan Gemini belum disambung — semua tindakan yang memerlukan backend dilaporkan secara jujur, tiada kejayaan palsu.
 > Rujukan keperluan utama: Hermes skill `bloomify-ai` (`references/solution-blueprint.md`).
 
 ---
@@ -29,17 +29,20 @@ Sistem reka bentuk bouquet berkuasa AI dan pengurusan pesanan untuk perniagaan b
 
 ```
 bloomify-ai/
-├── frontend/               ← Vercel Root Directory — SATU-SATUNYA laluan yang di-deploy
-│   ├── customer/           Halaman HTML pelanggan
-│   ├── seller/             login.html, dashboard.html
-│   ├── css/                global.css, customer.css, seller.css, responsive.css
-│   ├── js/                 config.js, api.js, auth.js, customise.js, design.js,
-│   │                       orders.js, payment.js, tracking.js, seller.js, notifications.js
-│   └── assets/             images/, icons/, logo/
+├── frontend/                    ← Vercel Root Directory — satu-satunya laluan di-deploy
+│   ├── index.html               Landing page
+│   ├── customer/                katalog, bouquet, studio, login, register,
+│   │                            reka-saya, checkout, sebut-harga, bayaran,
+│   │                            jejak, sejarah, profil, notifikasi
+│   ├── seller/                  (belum dibina)
+│   ├── css/                     global.css, customer.css, responsive.css
+│   ├── js/                      config, api, ui, cards, sample-data,
+│   │                            landing + page-*.js
+│   └── assets/                  images/, icons/, logo/
 ├── n8n/
-│   ├── workflows/          Export JSON workflow (TANPA secret)
-│   └── data-tables/        Skema Data Table
-├── docs/                   Dokumentasi dalaman + implementation log
+│   ├── workflows/               Export JSON workflow (TANPA secret)
+│   └── data-tables/             Skema Data Table
+├── docs/                        implementation log, pelan WF01, kredit imej
 ├── .env.example
 ├── .gitignore
 └── README.md
@@ -85,6 +88,22 @@ Rujuk `references/security-rules.md` dalam skill untuk senarai penuh.
 
 ---
 
+## Status integrasi
+
+| Lapisan | Status |
+|---|---|
+| Frontend (HTML/CSS/JS) | ✅ Siap — 13 halaman pelanggan |
+| Data contoh | ✅ `js/sample-data.js` (dilabel jelas) |
+| Kontrak API | ✅ Didokumenkan dalam `js/api.js` |
+| Supabase Auth | ❌ Belum dikonfigurasi — borang mengesahkan format sahaja |
+| n8n workflows | ❌ Belum dibina |
+| Gemini image generation | ❌ Belum disambung — tiada imej dijana |
+| Vercel deploy | ❌ Belum |
+
+**Prinsip:** tiada respons API palsu. `BloomifyAPI.call()` menolak dengan kod
+`NOT_CONFIGURED` apabila backend belum sedia, dan setiap UI yang bergantung padanya
+memaparkan notis yang jelas.
+
 ## Peringkat pembangunan
 
 | Fasa | Skop | Status |
@@ -96,7 +115,7 @@ Rujuk `references/security-rules.md` dalam skill untuk senarai penuh.
 | 3 | Catalogue/pricing/design | ⏸ Belum mula |
 | 4 | Orders/quotes | ⏸ Belum mula |
 | 5 | Payments/fulfilment | ⏸ Belum mula |
-| 6 | Frontend | 🟡 **Landing page siap** — halaman lain belum |
+| 6 | Frontend pelanggan | 🟡 **13 halaman siap** — backend belum disambung |
 | 7 | Notifications/settings | ⏸ Belum mula |
 | 8 | E2E/security test, GitHub repo & Vercel deploy | ⏸ Belum mula |
 
