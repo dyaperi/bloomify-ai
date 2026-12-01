@@ -44,39 +44,7 @@
           </div>
           <p class="field__error" hidden></p>
         </div>
-
-        <div class="field" id="totpField" hidden>
-          <label for="sellerTotp">Kod MFA (6 digit)</label>
-          <input id="sellerTotp" name="totp" type="text" inputmode="numeric" autocomplete="one-time-code"
-                 placeholder="123456" maxlength="6" pattern="[0-9]{6}">
-          <p class="hint">Diperlukan untuk peranan seller. AAL2 disemak server-side.</p>
-          <p class="field__error" hidden></p>
-        </div>
-
-        <div class="panel" id="mfaEnroll" hidden style="margin-top:1rem">
-          <div class="panel__body">
-            <p class="label">Daftar pengesah MFA</p>
-            <p style="font-size:.88rem;color:var(--text-soft);margin-bottom:.8rem">
-              Imbas kod QR dengan aplikasi pengesah anda (Google Authenticator, Authy,
-              1Password), kemudian masukkan kod 6 digit.
-            </p>
-            <div id="mfaQr" style="display:grid;place-items:center;margin:.6rem 0"></div>
-            <p style="font-size:.78rem;color:var(--text-faint);word-break:break-all;margin-bottom:.8rem">
-              Kunci manual: <code id="mfaSecret"></code>
-            </p>
-            <div class="field">
-              <label for="enrollCode">Kod 6 digit</label>
-              <input id="enrollCode" name="enrollCode" type="text" inputmode="numeric"
-                     autocomplete="one-time-code" placeholder="123456" maxlength="6" pattern="[0-9]{6}">
-              <p class="field__error" hidden></p>
-            </div>
-            <button class="btn btn--primary btn--block-mobile" type="button" id="enrollConfirm">
-              Sahkan &amp; aktifkan
-            </button>
-          </div>
-        </div>
-
-        <div class="alert alert--warn" id="sellerNotice" hidden>
+<div class="alert alert--warn" id="sellerNotice" hidden>
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M8 1.9l6.1 10.6H1.9z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
             <path d="M8 6.2v3.3M8 11.4v.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>

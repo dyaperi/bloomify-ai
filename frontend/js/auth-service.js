@@ -250,13 +250,29 @@ function assuranceOf(session) {
   }
 }
 
-async function requireSeller() {
+/* Demo: MFA dilangkau HANYA untuk akaun demo yang disenaraikan.
+   PENGESAHAN SERVER (WF01, RLS) TIDAK terjejas dan masih memerlukan aal2. */
+const DEMO_SELLER_EMAILS = ["seller.demo@example.com"];
+
+function isDemoSeller(user) {
+  if (roleOf(user) !== "seller") return false;
+  const email = String(user?.email || "").toLowerCase();
+  return DEMO_SELLER_EMAILS.indexOf(email) !== -1;
+}
+
+async function requireSeller(options) {
+  const allowDemo = !options || options.demo !== false;
   const session = await getSession();
   if (!session) return { ok: false, reason: "no_session" };
   const role = roleOf(session.user);
   if (role !== "seller") return { ok: false, reason: "not_seller", role };
   const aal = assuranceOf(session);
-  if (aal !== "aal2") return { ok: false, reason: "mfa_required", aal };
+  if (aal !== "aal2") {
+    if (allowDemo && isDemoSeller(session.user)) {
+      return { ok: true, role, aal, demo: true, session };
+    }
+    return { ok: false, reason: "mfa_required", aal };
+  }
   return { ok: true, role, aal, session };
 }
 
@@ -273,7 +289,7 @@ const api = {
   signUp, signIn, signOut,
   requestPasswordReset, updatePassword,
   signInWithGoogle, signInAnonymously,
-  roleOf, assuranceOf, requireSeller, listMfaFactors, providers, verifyMfa, enrollTotp, unenrollMfa, listVerifiedTotp, getProfile, updateProfile
+  roleOf, assuranceOf, requireSeller, isDemoSeller, listMfaFactors, providers, verifyMfa, enrollTotp, unenrollMfa, listVerifiedTotp, getProfile, updateProfile
 };
 
 window.BloomifyAuth = api;
@@ -283,5 +299,5 @@ export default api;
 export {
   configured, getSession, getUser, onChange, signUp, signIn, signOut,
   requestPasswordReset, updatePassword, signInWithGoogle, signInAnonymously,
-  roleOf, assuranceOf, requireSeller, listMfaFactors, providers, verifyMfa, enrollTotp, unenrollMfa, listVerifiedTotp, getProfile, updateProfile
+  roleOf, assuranceOf, requireSeller, isDemoSeller, listMfaFactors, providers, verifyMfa, enrollTotp, unenrollMfa, listVerifiedTotp, getProfile, updateProfile
 };
