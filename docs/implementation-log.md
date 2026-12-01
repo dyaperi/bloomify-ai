@@ -271,6 +271,59 @@ dan `.env.example` kekal di root.
 
 ---
 
+## Entri 006 — Development Readiness Verification (selepas setup Gemini/Supabase/GitHub)
+
+- **Tarikh:** 1 Disember 2026, 09:49–10:00 MYT
+- **Mod:** Verifikasi read-only. Tiada workflow, Data Table atau deploy. Tiada push.
+- **Rujukan:** pelan penuh di `docs/wf01-authentication-plan.md`
+
+### Keputusan status
+
+| # | Komponen | Status | Bukti |
+|---|---|---|---|
+| 1 | Local Git repo | **READY** | branch `main`, working tree bersih, 4 commit |
+| 2 | GitHub remote | **READY** | `git ls-remote --heads origin` → `a0363d5…refs/heads/main`, sama dengan HEAD |
+| 3 | Sync dengan origin | **READY** | `rev-list --left-right --count origin/main...main` → `0  0` |
+| 4 | Struktur `frontend/` | **READY (kosong)** | 9 direktori wujud; hanya `.gitkeep`; tiada `index.html`, tiada kod |
+| 5 | n8n MCP connection | **NOT READY** | Diparkir 09:24:20; tools tidak ter-mount; 466 kiraan HTTP 429 |
+| 6 | n8n folder `Bloomify AI` | **UNVERIFIED** | Tidak dapat disoal — MCP down |
+| 7 | Credential Gemini dalam n8n | **UNVERIFIED** | Tidak dapat disenaraikan — MCP down |
+| 8 | Kunci Gemini pada mesin ini | **NOT READY** | Tiada `.env`; tiada env var `GEMINI_*` |
+| 9 | Keupayaan Gemini image gen + edit | **VERIFIED (dokumentasi)** | Model `gemini-2.5-flash-image` sokong kedua-dua; belum diuji pada akaun |
+| 10 | Credential/config Supabase | **NOT READY** | Tiada `.env`, tiada env var, tiada `supabase` CLI |
+| 11 | Keperluan Supabase Auth | **READY (direka)** | Kontrak token disahkan melalui `GET /auth/v1/user` |
+
+### Penemuan Gemini (dokumentasi rasmi)
+
+- Model: **`gemini-2.5-flash-image`** (Nano Banana) — input Text+Image, output Text+Image.
+- **Satu model, satu endpoint** untuk generate dan edit:
+  `POST https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash-image:generateContent`
+  dengan header `x-goog-api-key`.
+- Image editing dicapai dengan menghantar **bytes imej asal** dalam `contents` bersama prompt teks —
+  ini memenuhi keperluan "refine imej yang sama", bukan menjana imej baharu.
+- Model Imagen lama (`generate_images`) dikategorikan legacy; jangan guna untuk MVP.
+- **Belum diuji pada akaun sebenar.** Tiada panggilan billable dibuat (kekangan pengguna).
+
+### Penemuan Supabase (dokumentasi rasmi)
+
+- JWKS: `GET https://<project>.supabase.co/auth/v1/.well-known/jwks.json` — **kosong** jika projek guna
+  shared secret HS256. Asymmetric (ES256/RS256) ialah default yang disyorkan Supabase.
+- **Keputusan reka bentuk:** sahkan token melalui `GET /auth/v1/user` (apikey publishable + bearer).
+  HTTP 200 = sah. Berfungsi untuk HS256 dan ES256 tanpa library kriptografi dalam n8n.
+- Jangan percaya `user_metadata` (boleh diubah client). Peranan diambil dari `app_metadata.role`.
+
+### Konfigurasi yang masih hilang
+
+`SUPABASE_URL`, Supabase publishable key, credential Supabase dalam n8n, test user, Google OAuth provider,
+MFA untuk seller, kunci Gemini pada mesin tempatan, Vercel/`gh` CLI.
+
+### Kemas kini log
+
+- Tambah `docs/wf01-authentication-plan.md` — pelan + 12 acceptance criteria.
+- Entri ini menggantikan jadual "Keperluan luar" di atas untuk item GitHub (kini READY).
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |
