@@ -270,19 +270,98 @@
       return;
     }
 
-    /* Tiada imej palsu. Nyatakan dengan jujur bahawa penjanaan belum disambung. */
-    if (generationUnavailable()) {
-      el.previewEmpty.classList.add("studio-preview__empty--notice");
-      el.previewEmpty.querySelector(".studio-preview__title").textContent = "Penjanaan imej belum disambung";
-      el.previewEmpty.querySelector(".studio-preview__text").textContent =
-        "Gemini image generation belum dikonfigurasikan. Tiada imej dijana dan tiada panggilan API dibuat.";
-      UI.toast(
-        "Belum disambung",
-        "Penjanaan imej memerlukan Gemini API. Tiada imej dijana — anggaran harga di bawah masih tepat.",
-        "notice"
-      );
-    }
+    var auth = window.BloomifyAuth;
+    auth.getSession().then(function (session) {
+      if (!session) {
+        UI.toast("Log masuk diperlukan", "Log masuk untuk menjana imej bouquet.", "notice");
+        location.assign("/customer/login.html?next=" + encodeURIComponent("/customer/studio.html"));
+        return;
+      }
+
+      var payload = {
+        occasion: state.occasion,
+        size: state.size,
+        wrap: state.wrap,
+        ribbon: state.ribbon,
+        notes: state.notes || "",
+        budget: state.budget ? Math.round(Number(state.budget) * 100) : null,
+        palette: (state.palettes && state.palettes[0]) || "lavender",
+        flowers: Object.keys(state.flowers).map(function (id) {
+          return { id: id, quantity: state.flowers[id] };
+        })
+      };
+
+      var label = el.generate.textContent;
+      el.generate.disabled = true;
+      el.generate.textContent = "Menjana…";
+
+      fetch("/api/design/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }); })
+        .then(function (out) {
+          el.generate.disabled = false;
+          el.generate.textContent = label;
+          var b = out.body;
+
+          if (!b || b.success !== true) {
+            var msg = (b && b.error && b.error.message) || "Penjanaan gagal.";
+            if (out.status === 429) msg = "Had harian penjanaan anda telah dicapai. Cuba lagi esok.";
+            if (out.status === 503 && b.error && b.error.code === "QUOTA_UNAVAILABLE")
+              msg = "Kuota tidak dapat disemak, jadi penjanaan disekat untuk mengelakkan kos tidak dijangka.";
+            UI.toast("Tidak dijana", msg, "danger");
+            return;
+          }
+
+          renderResult(b);
+          UI.toast("Imej dijana", "Anggaran " + money(b.estimate.total_sen) + " · baki " +
+            (b.quota.limit - b.quota.used) + " penjanaan hari ini.", "success");
+        })
+        .catch(function () {
+          el.generate.disabled = false;
+          el.generate.textContent = label;
+          UI.toast("Ralat rangkaian", "Imej tidak dijana. Cuba lagi.", "danger");
+        });
+    });
   });
+
+  /* Papar imej + deskripsi + anggaran sebenar daripada server */
+  function renderResult(b) {
+    var host = el.previewEmpty.parentElement;
+    var img = host.querySelector("#aiImage");
+    if (!img) {
+      img = document.createElement("img");
+      img.id = "aiImage";
+      img.className = "studio-preview__img";
+      img.alt = "Pratonton bouquet yang dijana AI";
+      img.style.cssText = "width:100%;border-radius:var(--radius-lg);display:block";
+      host.insertBefore(img, el.previewEmpty);
+    }
+
+    if (b.image) {
+      img.src = b.image;
+      img.hidden = false;
+      el.previewEmpty.hidden = true;
+    } else {
+      img.hidden = true;
+      el.previewEmpty.hidden = false;
+      el.previewEmpty.querySelector(".studio-preview__title").textContent = "Imej tidak dijana";
+      el.previewEmpty.querySelector(".studio-preview__text").textContent = b.note || "Model tidak memulangkan imej.";
+    }
+
+    var desc = host.querySelector("#aiDescription");
+    if (!desc) {
+      desc = document.createElement("p");
+      desc.id = "aiDescription";
+      desc.className = "studio-preview__caption";
+      desc.style.cssText = "margin-top:.9rem;font-size:.9rem;color:var(--text-soft)";
+      host.appendChild(desc);
+    }
+    desc.textContent = b.description + " Anggaran " + money(b.estimate.total_sen) +
+      " — florist akan mengesahkan.";
+  }
 
   el.refine.addEventListener("click", function () {
     UI.toast("Belum tersedia", "Penghalusan imej memerlukan imej asal yang telah dijana.", "notice");
