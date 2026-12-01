@@ -438,11 +438,35 @@
   });
 
   el.save.addEventListener("click", function () {
-    UI.toast(
-      "Log masuk diperlukan",
-      "Menyimpan reka bentuk memerlukan akaun. Supabase Auth belum dikonfigurasikan.",
-      "notice"
-    );
+    var auth = window.BloomifyAuth;
+    if (!auth || !auth.getSession) {
+      UI.toast("Log masuk diperlukan", "Log masuk untuk menyimpan reka bentuk.", "notice");
+      return;
+    }
+    auth.getSession().then(function (session) {
+      if (!session) {
+        UI.toast("Log masuk diperlukan", "Log masuk untuk menyimpan reka bentuk.", "notice");
+        location.assign("/customer/login.html?next=" + encodeURIComponent("/customer/studio.html"));
+        return;
+      }
+      var names = Object.keys(state.flowers).map(function (id) {
+        var f = (D.flowers || []).filter(function (x) { return x.id === id; })[0];
+        return (f ? f.name : id) + " ×" + state.flowers[id];
+      }).join(", ");
+
+      var count = window.BloomifySaved.add(session.user.id, {
+        occasion: state.occasion,
+        palette: (state.palettes && state.palettes[0]) || "lavender",
+        size: state.size,
+        wrap: state.wrap,
+        ribbon: state.ribbon,
+        notes: state.notes || "",
+        flowers: names,
+        totalSen: Number(String(el.total.textContent).replace(/[^0-9]/g, "")) || 0
+      });
+
+      UI.toast("Disimpan", "Reka bentuk disimpan pada peranti ini (" + count + " simpanan).", "success");
+    });
   });
 
   el.cont.addEventListener("click", function (e) {

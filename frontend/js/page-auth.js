@@ -168,7 +168,11 @@
               showNotice(humanError({ code: res.code || res.reason, message: res.error }, "Log masuk gagal."));
               return;
             }
-            location.assign(nextUrl());
+            var role = auth.roleOf(res.user || (auth.getSession && {}));
+            auth.getSession().then(function (sn) {
+              var r = sn ? auth.roleOf(sn.user) : "customer";
+              location.assign(r === "seller" ? "/seller/dashboard.html" : nextUrl());
+            });
           })
           .catch(function () {
             UI.setBusy(btn, false);

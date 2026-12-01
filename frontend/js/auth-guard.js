@@ -1,68 +1,49 @@
 /* ============================================================
    Bloomify AI — auth-guard.js
-   ------------------------------------------------------------
-   Penjaga halaman (UX sahaja):
-
-     <body data-require-auth>          sesi diperlukan
-     <body data-require-seller>        peranan seller + aal2
-
-   Jika Supabase belum dikonfigurasi, halaman TIDAK disekat —
-   sebaliknya satu sepanduk "mod pratonton" dipaparkan.
-   Ini mengelak penyekatan palsu dalam prototaip.
-
-   PENTING: ini bukan kawalan keselamatan. Setiap endpoint
-   mesti mengesahkan token & peranan di server.
+   Melindungi halaman akaun mengikut PERANAN sebenar Supabase.
+   Peranan dibaca daripada app_metadata (JWT), bukan localStorage.
    ============================================================ */
 (function () {
   "use strict";
 
   var body = document.body;
-  var needAuth = body.hasAttribute("data-require-auth");
-  var needSeller = body.hasAttribute("data-require-seller");
-  if (!needAuth && !needSeller) return;
+  var required = body.getAttribute("data-role") || "customer";
 
-  function banner(text, tone) {
-    var el = document.createElement("div");
-    el.className = "alert alert--" + (tone || "info") + " guard-banner";
-    el.style.cssText = "margin:0 0 1rem;position:relative;z-index:2";
-    el.innerHTML =
-      '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
-      '<circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.3"/>' +
-      '<path d="M8 7.2v4M8 4.9v.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' +
-      "<span></span>";
-    el.querySelector("span").textContent = text;
-    var main = document.getElementById("main") || document.querySelector("main");
-    if (main && main.firstElementChild) main.insertBefore(el, main.firstElementChild);
-    else if (main) main.appendChild(el);
-  }
+  function go(url) { location.replace(url); }
 
-  function waitForAuth() {
-    return new Promise(function (resolve) {
-      if (window.BloomifyAuth) return resolve(window.BloomifyAuth);
-      window.addEventListener("bloomify:auth-ready", function () { resolve(window.BloomifyAuth); }, { once: true });
-      setTimeout(function () { resolve(window.BloomifyAuth || null); }, 4000);
-    });
-  }
-
-  waitForAuth().then(function (auth) {
-    if (!auth || !auth.configured) {
-      banner("Mod pratonton: Supabase Authentication belum dikonfigurasikan. Halaman ini dipaparkan tanpa sesi sebenar — tiada data pelanggan disimpan.");
-      return;
-    }
+  function start() {
+    var auth = window.BloomifyAuth;
+    if (!auth || !auth.configured) { go("/customer/login.html"); return; }
 
     auth.getSession().then(function (session) {
       if (!session) {
-        var next = encodeURIComponent(location.pathname + location.search);
-        location.replace("/customer/login.html?next=" + next);
+        go("/customer/login.html?next=" + encodeURIComponent(location.pathname));
         return;
       }
-      if (needSeller) {
-        auth.requireSeller().then(function (res) {
-          if (!res.ok) {
-            banner("Akaun ini tidak mempunyai peranan penjual atau MFA (AAL2). Akses sebenar disekat oleh server.", "warn");
-          }
-        });
+
+      var role = auth.roleOf(session.user);       // app_metadata.role
+      var aal = auth.assuranceOf(session);
+
+      /* Penjual tidak boleh masuk halaman akaun pelanggan */
+      if (required === "customer" && role === "seller") {
+        go(aal === "aal2" ? "/seller/dashboard.html" : "/seller/login.html?reason=mfa_required");
+        return;
       }
+      /* Pelanggan tidak boleh masuk halaman penjual */
+      if (required === "seller" && role !== "seller") {
+        go("/customer/katalog.html");
+        return;
+      }
+
+      body.setAttribute("data-auth", "1");
+      body.setAttribute("data-auth-role", role || "customer");
+      window.dispatchEvent(new CustomEvent("bloomify:guard-ok", { detail: { session: session, role: role, aal: aal } }));
     });
-  });
+  }
+
+  if (window.BloomifyAuth) start();
+  else {
+    window.addEventListener("bloomify:auth-ready", start, { once: true });
+    setTimeout(function () { if (!window.BloomifyAuth) go("/customer/login.html"); }, 5000);
+  }
 })();
