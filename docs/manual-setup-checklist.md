@@ -5,17 +5,33 @@ Urutan penting: 1 → 2 → 3 → 4.
 
 ---
 
-## 1. Jalankan SQL v2
+## 1. Jalankan SQL v3
 
 - [ ] Buka Supabase → **SQL Editor**
 - [ ] Tampal seluruh kandungan `docs/supabase-setup.sql`
 - [ ] Klik **Run**
-- [ ] Sahkan output: 3 bucket (`public = false`), `profiles` RLS hidup, 5 polisi storan
-- [ ] Sahkan `count(auth.users) = count(public.profiles)`
+- [ ] Baca output query pengesahan di hujung skrip:
+  - [ ] `authenticated`: SELECT + UPDATE pada **3 lajur sahaja**
+  - [ ] `anon`: tiada kebenaran pada `profiles`
+  - [ ] 3 bucket, `public = false`
+  - [ ] polisi storan: 3 permissive + 2 restrictive
+  - [ ] `tanpa_profil = 0`
+  - [ ] `handle_new_user` tidak boleh dieksekusi oleh `anon`/`authenticated`
 
-Jika anda pernah jalankan versi v1, v2 akan menggugurkan lajur `role` — itu disengajakan.
+v3 **tidak** menggugurkan sebarang data. Satu-satunya `ALTER TABLE` ialah
+`enable row level security`. Jika lajur `role` dikesan daripada v1, skrip hanya memberi
+**amaran** — keputusan menggugurkannya kekal pada anda.
 
 **Rujukan:** `docs/security-review-supabase.md`
+
+---
+
+## 1b. Tetapan bucket (jika SQL mencetak NOTICE)
+
+- [ ] Storage → `bouquet-designs` → Settings → 5 MB, PNG/JPEG/WebP
+- [ ] Storage → `design-revisions` → Settings → 5 MB, PNG/JPEG/WebP
+- [ ] Storage → `payment-receipts` → Settings → 5 MB, PNG/JPEG/PDF
+- [ ] Sahkan ketiga-tiganya **Private** (bukan Public)
 
 ---
 
@@ -58,8 +74,9 @@ Untuk semak UI dashboard tanpa akaun penjual, gunakan SQL di atas dahulu.
 
 ## 4. Provider pilihan
 
-- [ ] **Anonymous sign-ins** — aktifkan **hanya selepas** WF04 (kuota penjanaan) berfungsi.
-      Sebelum itu, tetamu tanpa had = risiko kos.
+- [ ] **Anonymous sign-ins** — **kekal DIMATIKAN**. Hanya aktifkan selepas kuota atomik
+      dalam backend n8n siap (lihat `security-review-supabase.md` §1.4). Sebelum itu, satu
+      sesi boleh menjana imej tanpa had (~$0.039 setiap satu).
 - [ ] **Google** — Client ID/Secret + redirect
       `https://zjhxktwhlrbvcgmbxfff.supabase.co/auth/v1/callback`
 

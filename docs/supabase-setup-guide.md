@@ -37,25 +37,43 @@ Ujian sebenar yang telah dijalankan:
 
 Supabase → **SQL Editor** → tampal kandungan `docs/supabase-setup.sql` → Run.
 
-Ia akan mencipta:
-- jadual `public.profiles` + trigger `on_auth_user_created`
+**Versi semasa: v3.** Skrip ini selamat dijalankan berulang dan **tidak** menggugurkan
+data. Ia mencipta:
+
+- jadual `public.profiles` (tanpa lajur `role`) + trigger `on_auth_user_created`
+- **GRANT eksplisit** — perlu kerana auto-grant Data API dimatikan semasa projek dicipta:
+  `authenticated` dapat `SELECT` dan `UPDATE` pada 3 lajur sahaja; `anon` tidak dapat apa-apa
 - 3 bucket **private**: `bouquet-designs`, `design-revisions`, `payment-receipts`
-- polisi RLS & polisi storan (pemilik folder sahaja)
+- polisi RLS + polisi storan (pemilik folder sahaja)
+- 2 polisi **RESTRICTIVE** yang mengunci resit daripada diubah atau dipadam
+- backfill profil untuk pengguna sedia ada
+- 8 query pengesahan di hujung skrip
 
-Selepas itu, semak:
+Skrip akan mencetak hasil query pengesahan secara automatik. Semak:
 
-```sql
-select id, name, public from storage.buckets;
-select tablename, rowsecurity from pg_tables where schemaname = 'public';
-```
+| Semakan | Jangkaan |
+|---|---|
+| `column_privileges` | `authenticated`: SELECT + UPDATE pada `full_name`, `phone`, `whatsapp_consent` sahaja |
+| `pg_class` | `profiles.rowsecurity = true` |
+| `pg_policies` | 3 permissive + 2 restrictive pada `storage.objects` |
+| `storage.buckets` | 3 baris, `public = false` |
+| kiraan | `users = profiles`, `tanpa_profil = 0` |
 
-Jangkaan: 3 bucket `public = false`; `profiles.rowsecurity = true`.
+Jika blok bucket mencetak `NOTICE` tentang had fail, tetapkan melalui
+**Storage → bucket → Settings**: 5 MB; PNG/JPEG/WebP untuk bucket reka bentuk,
+PNG/JPEG/PDF untuk resit.
 
-### 2.2 Benarkan log masuk tetamu
+### 2.2 Log masuk tetamu — **KEKAL DIMATIKAN**
 
-Authentication → **Sign In / Providers** → **Anonymous sign-ins** → **Enable**.
+`Anonymous sign-ins` mesti **kekal dimatikan** buat masa ini.
 
-Tanpa ini, butang "Teruskan sebagai tetamu" akan gagal walaupun kod sudah sedia.
+Sebab: kuota penjanaan imej belum dikuatkuasakan. Tanpa had, satu sesi tetamu boleh
+menjana imej tanpa batas pada kos anda (~$0.039 setiap satu).
+
+Kuota tetamu akan dilaksanakan dalam backend n8n (lihat
+`docs/security-review-supabase.md` §1.4). Hanya selepas itu provider ini boleh diaktifkan.
+
+Kod frontend sudah sedia; ia akan memaparkan mesej jelas selagi provider dimatikan.
 
 ### 2.3 Google (pilihan, untuk MVP)
 
@@ -94,40 +112,24 @@ Akaun penjual mesti mendaftar faktor TOTP sebelum `aal2` diperoleh.
 
 ---
 
-## 3. Semakan keselamatan `supabase-setup.sql`
+## 3. Ringkasan keselamatan v3
 
-| Perkara | Penilaian |
+Semakan penuh: **`docs/security-review-supabase.md`**
+
+| Perkara | Status |
 |---|---|
-| RLS pada `profiles` | ✅ Aktif, polisi `auth.uid() = id` |
-| Peranan tidak boleh diubah pengguna | ✅ `revoke update (role)` |
+| RLS pada `profiles` | ✅ `auth.uid() = id` |
+| Peranan tidak boleh diubah pengguna | ✅ Tiada lajur `role`; peranan hanya dari `app_metadata` |
+| UPDATE dihadkan | ✅ Geran lajur: `full_name`, `phone`, `whatsapp_consent` |
 | Bucket private | ✅ `public = false` |
 | Polisi storan ikut folder pemilik | ✅ `(storage.foldername(name))[1] = auth.uid()` |
-| Resit tidak boleh dipadam | ✅ polisi delete `using (false)` |
-| `security definer` pada trigger | ✅ `set search_path = public` |
-| **Jurang** | Bucket **seller** tidak diberi akses baca resit. Untuk semakan bayaran, penjual memerlukan akses. Lihat §4. |
+| Resit tidak boleh diubah/dipadam | ✅ Polisi RESTRICTIVE |
+| Penjual baca resit | ✅ `is_seller()` = role seller **dan** aal2 |
+| `security definer` | ✅ Hanya `handle_new_user()`; `search_path = ''`; EXECUTE dicabut |
+| Kuota tetamu | ⚠️ Backend n8n — **tetamu kekal dimatikan** |
 
-### 4. Tambahan yang diperlukan (belum dalam SQL asal)
-
-Penjual perlu membaca resit pelanggan untuk pengesahan manual. Tambah selepas
-peranan seller diwujudkan:
-
-```sql
--- Bantuan: semak peranan daripada app_metadata
-create or replace function public.is_seller()
-returns boolean
-language sql stable
-as $$
-  select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'seller', false);
-$$;
-
-create policy "receipts_seller_read"
-  on storage.objects for select
-  to authenticated
-  using (bucket_id = 'payment-receipts' and public.is_seller());
-```
-
-**Amaran:** polisi ini membenarkan *semua* penjual membaca *semua* resit. Untuk
-satu-florist MVP ia boleh diterima; untuk berbilang penjual, hadkan mengikut `order_id`.
+**Tiada langkah SQL tambahan diperlukan** untuk akses penjual — v3 sudah mengandungi
+`is_seller()` dan polisi `receipts_seller_read`.
 
 ---
 

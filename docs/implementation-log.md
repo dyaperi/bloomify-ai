@@ -863,6 +863,57 @@ Laporan penuh: `docs/security-review-supabase.md`
 
 ---
 
+
+## Entri 013 — Patch Keselamatan SQL v3
+
+- **Tarikh:** 1 Disember 2026
+- **Asas:** semakan bebas ke atas v2 — 10 perkara.
+- **Skop:** dokumen SQL + panduan sahaja. Tiada perubahan frontend, n8n, deploy atau AI.
+
+### Sepuluh pembetulan
+
+| # | Perkara | Pembetulan |
+|---|---|---|
+| 1 | GRANT least-privilege | `grant usage on schema public`, `grant select`, `grant update (3 lajur)` — auto-grant Data API dimatikan |
+| 2 | UPDATE mengikut lajur | `grant update (full_name, phone, whatsapp_consent)`; `id`/`created_at`/`updated_at` tidak boleh ditulis |
+| 3 | Metadata rosak | Fungsi `safe_bool(text)`; tiada `::boolean` pada input mentah; digunakan dalam trigger **dan** backfill |
+| 4 | Kuota tetamu | Trigger + fungsi `enforce_guest_upload_quota` dibuang; kuota dipindah ke backend n8n; tetamu kekal dimatikan |
+| 5 | Resit | Dua polisi **RESTRICTIVE** (`receipts_no_update`, `receipts_no_delete`) — tidak boleh dibuka oleh polisi permissive kemudian |
+| 6 | Penjual | `is_seller()` = `role='seller'` **dan** `aal='aal2'` (dikekalkan) |
+| 7 | Fungsi | Semua 7 fungsi `set search_path = ''`; EXECUTE dicabut dari PUBLIC/anon; hanya `authenticated` untuk pembantu RLS |
+| 8 | ALTER merosakkan | `drop column role` dibuang; diganti blok `DO` yang hanya memberi amaran |
+| 9 | Bucket | `public = false` dijamin SQL; had saiz/MIME melalui blok `DO` bersyarat + arahan Dashboard |
+| 10 | Pengesahan | 7 query selepas eksekusi: geran, RLS, polisi, bucket, backfill, EXECUTE |
+
+### Pengesahan
+
+| Semakan | Hasil |
+|---|---|
+| Sintaks SQL (parser PostgreSQL `pglast`) | **PASS** — 62 pernyataan, 0 ralat |
+| `drop column` dalam fail | 0 |
+| `alter table` dalam fail | 1 (`enable row level security` sahaja) |
+| `as restrictive` | 2 |
+| `set search_path = ''` | 7 fungsi |
+| Polisi storan | 3 permissive + 2 restrictive |
+
+### Fail diubah
+
+| Fail | Perubahan |
+|---|---|
+| `docs/supabase-setup.sql` | v2 → **v3** (212 → 62 pernyataan disemak semula) |
+| `docs/security-review-supabase.md` | Ditulis semula untuk v3 |
+| `docs/supabase-setup-guide.md` | §2.1 pengesahan v3, §2.2 tetamu dimatikan, §3 ringkasan baharu |
+| `docs/manual-setup-checklist.md` | Langkah 1 v3 + langkah 1b tetapan bucket |
+
+### Perkara yang masih belum berubah
+
+- Supabase: SQL **belum dijalankan**; tiada bucket, tiada `profiles`
+- n8n: MCP tidak tersedia; workflow tidak diubah
+- AI: 0 permintaan; kelulusan kos belum diberi
+- Frontend: tidak disentuh dalam entri ini
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |
