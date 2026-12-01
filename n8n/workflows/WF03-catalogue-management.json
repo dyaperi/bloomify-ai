@@ -32,22 +32,6 @@
           "value": "BLOOMIFY_WF01_ID",
           "mode": "id"
         },
-        "workflowInputs": {
-          "values": [
-            {
-              "name": "access_token",
-              "type": "string"
-            },
-            {
-              "name": "required_role",
-              "type": "string"
-            },
-            {
-              "name": "action",
-              "type": "string"
-            }
-          ]
-        },
         "mode": "once"
       },
       "id": "c1cca547-ad58-4e92-9524-7bd96e92bef5",
@@ -55,7 +39,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        220,
+        440,
         0
       ]
     },
@@ -88,21 +72,21 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        440,
+        660,
         0
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const b = $json;\nif (!b.flower_id) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'flower_id diperlukan' } } }];\nif (b.unit_price_sen != null && (!Number.isInteger(b.unit_price_sen) || b.unit_price_sen < 0)) {\n  return [{ json: { success: false, error: { code: 'BAD_PRICE', message: 'unit_price_sen mesti integer sen' } } }];\n}\nreturn [{ json: b }];"
+        "jsCode": "// Payload asal (sebelum auth) — $json di sini ialah hasil auth.\nconst __req = $('Auth Context').first().json;\nconst b = __req;\nif (!b.flower_id) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'flower_id diperlukan' } } }];\nif (b.unit_price_sen != null && (!Number.isInteger(b.unit_price_sen) || b.unit_price_sen < 0)) {\n  return [{ json: { success: false, error: { code: 'BAD_PRICE', message: 'unit_price_sen mesti integer sen' } } }];\n}\nreturn [{ json: b }];"
       },
       "id": "2302c789-2e33-4567-81ee-427b56b83307",
       "name": "Validate Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        880,
         0
       ]
     },
@@ -114,6 +98,26 @@
           "__rl": true,
           "mode": "id",
           "value": "BLOOMIFY_TABLE_FLOWERS"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "flower_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.flower_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "availability": "={{ $json.availability }}",
+            "unit_price_sen": "={{ $json.unit_price_sen }}",
+            "description": "={{ $json.description }}",
+            "image_path": "={{ $json.image_path }}"
+          },
+          "matchingColumns": [],
+          "schema": []
         }
       },
       "id": "d47aef36-3d2a-4987-8bae-26c3e10eac52",
@@ -121,7 +125,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        880,
+        1100,
         0
       ]
     },
@@ -136,7 +140,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -151,8 +155,21 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Konteks auth: nilai ini DITETAPKAN DI SERVER, bukan oleh klien.\nconst h = $json.headers || {};\nconst raw = (h.authorization || h.Authorization || '');\nconst token = $json.access_token || raw.replace(/^Bearer\\s+/i, '');\nif (!token) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: 'seller' } }];\n}\nreturn [{ json: { ...$json, access_token: token, required_role: 'seller', action: 'catalogue.update' } }];"
+      },
+      "id": "b407ff66-ec27-4eb2-82e5-5901b6f77d56",
+      "name": "Auth Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
       ]
     }
   ],
@@ -161,7 +178,7 @@
       "main": [
         [
           {
-            "node": "Auth Check",
+            "node": "Auth Context",
             "type": "main",
             "index": 0
           }
@@ -213,6 +230,17 @@
         [
           {
             "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Context": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
             "type": "main",
             "index": 0
           }

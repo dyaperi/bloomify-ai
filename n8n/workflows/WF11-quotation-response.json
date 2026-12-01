@@ -32,22 +32,6 @@
           "value": "BLOOMIFY_WF01_ID",
           "mode": "id"
         },
-        "workflowInputs": {
-          "values": [
-            {
-              "name": "access_token",
-              "type": "string"
-            },
-            {
-              "name": "required_role",
-              "type": "string"
-            },
-            {
-              "name": "action",
-              "type": "string"
-            }
-          ]
-        },
         "mode": "once"
       },
       "id": "1c13d567-d7ef-45d6-8c47-e42da8d64225",
@@ -55,7 +39,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        220,
+        440,
         0
       ]
     },
@@ -88,21 +72,21 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        440,
+        660,
         0
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const b = $json;\nif (!b.quotation_id) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'quotation_id diperlukan' } } }];\nif (!['accepted','rejected'].includes(b.decision)) {\n  return [{ json: { success: false, error: { code: 'BAD_STATUS', message: 'decision mesti accepted atau rejected' } } }];\n}\nreturn [{ json: { quotation_id: b.quotation_id, approval_status: b.decision, user_id: $('Auth Check').item.json.user_id } }];"
+        "jsCode": "// Payload asal (sebelum auth) — $json di sini ialah hasil auth.\nconst __req = $('Auth Context').first().json;\nconst b = __req;\nif (!b.quotation_id) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'quotation_id diperlukan' } } }];\nif (!['accepted','rejected'].includes(b.decision)) {\n  return [{ json: { success: false, error: { code: 'BAD_STATUS', message: 'decision mesti accepted atau rejected' } } }];\n}\nreturn [{ json: { quotation_id: b.quotation_id, approval_status: b.decision, user_id: $('Auth Check').item.json.user_id } }];"
       },
       "id": "d128e74a-7372-4d48-84d4-dde2d277c973",
       "name": "Validate Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        880,
         0
       ]
     },
@@ -114,6 +98,23 @@
           "__rl": true,
           "mode": "id",
           "value": "BLOOMIFY_TABLE_QUOTATIONS"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "quotation_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.quotation_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "approval_status": "={{ $json.approval_status }}"
+          },
+          "matchingColumns": [],
+          "schema": []
         }
       },
       "id": "fd8d9a07-a0f0-408d-beec-5d795841c5d4",
@@ -121,7 +122,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        880,
+        1100,
         0
       ]
     },
@@ -136,7 +137,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -151,8 +152,21 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Konteks auth: nilai ini DITETAPKAN DI SERVER, bukan oleh klien.\nconst h = $json.headers || {};\nconst raw = (h.authorization || h.Authorization || '');\nconst token = $json.access_token || raw.replace(/^Bearer\\s+/i, '');\nif (!token) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: 'customer' } }];\n}\nreturn [{ json: { ...$json, access_token: token, required_role: 'customer', action: 'quotation.respond' } }];"
+      },
+      "id": "a815be2a-a998-4b3e-bea4-08cb7e2dec58",
+      "name": "Auth Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
       ]
     }
   ],
@@ -161,7 +175,7 @@
       "main": [
         [
           {
-            "node": "Auth Check",
+            "node": "Auth Context",
             "type": "main",
             "index": 0
           }
@@ -213,6 +227,17 @@
         [
           {
             "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Context": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
             "type": "main",
             "index": 0
           }

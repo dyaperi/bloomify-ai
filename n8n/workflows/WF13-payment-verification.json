@@ -32,22 +32,6 @@
           "value": "BLOOMIFY_WF01_ID",
           "mode": "id"
         },
-        "workflowInputs": {
-          "values": [
-            {
-              "name": "access_token",
-              "type": "string"
-            },
-            {
-              "name": "required_role",
-              "type": "string"
-            },
-            {
-              "name": "action",
-              "type": "string"
-            }
-          ]
-        },
         "mode": "once"
       },
       "id": "541e2481-0999-4d5c-b9b3-ce18f5ce9508",
@@ -55,7 +39,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        220,
+        440,
         0
       ]
     },
@@ -88,21 +72,21 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        440,
+        660,
         0
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const b = $json;\nif (!b.payment_id) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'payment_id diperlukan' } } }];\nif (!['verified','rejected'].includes(b.decision)) {\n  return [{ json: { success: false, error: { code: 'BAD_STATUS', message: 'decision mesti verified atau rejected' } } }];\n}\nif (!b.note || String(b.note).length < 5) {\n  return [{ json: { success: false, error: { code: 'NOTE_REQUIRED', message: 'catatan semakan bank diperlukan' } } }];\n}\nreturn [{ json: { ...b, payment_status: b.decision, verified_by: $('Auth Check').item.json.user_id } }];"
+        "jsCode": "// Payload asal (sebelum auth) — $json di sini ialah hasil auth.\nconst __req = $('Auth Context').first().json;\nconst b = __req;\nif (!b.payment_id) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'payment_id diperlukan' } } }];\nif (!['verified','rejected'].includes(b.decision)) {\n  return [{ json: { success: false, error: { code: 'BAD_STATUS', message: 'decision mesti verified atau rejected' } } }];\n}\nif (!b.note || String(b.note).length < 5) {\n  return [{ json: { success: false, error: { code: 'NOTE_REQUIRED', message: 'catatan semakan bank diperlukan' } } }];\n}\nreturn [{ json: { ...b, payment_status: b.decision, verified_by: $('Auth Check').item.json.user_id } }];"
       },
       "id": "2a92c7c0-3c82-45e6-b4c9-645e3beee9de",
       "name": "Validate Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        880,
         0
       ]
     },
@@ -114,6 +98,25 @@
           "__rl": true,
           "mode": "id",
           "value": "BLOOMIFY_TABLE_PAYMENTS"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "payment_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.payment_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "payment_status": "={{ $json.payment_status }}",
+            "verified_by": "={{ $json.verified_by }}",
+            "verified_at": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [],
+          "schema": []
         }
       },
       "id": "6cd7af6e-3b8d-46ad-b6f8-94023b9afa48",
@@ -121,7 +124,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        880,
+        1100,
         0
       ]
     },
@@ -136,7 +139,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -151,8 +154,21 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Konteks auth: nilai ini DITETAPKAN DI SERVER, bukan oleh klien.\nconst h = $json.headers || {};\nconst raw = (h.authorization || h.Authorization || '');\nconst token = $json.access_token || raw.replace(/^Bearer\\s+/i, '');\nif (!token) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: 'seller' } }];\n}\nreturn [{ json: { ...$json, access_token: token, required_role: 'seller', action: 'payment.verify' } }];"
+      },
+      "id": "ce06dcb2-c7ed-4b6b-8240-18bb88be03e2",
+      "name": "Auth Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
       ]
     }
   ],
@@ -161,7 +177,7 @@
       "main": [
         [
           {
-            "node": "Auth Check",
+            "node": "Auth Context",
             "type": "main",
             "index": 0
           }
@@ -213,6 +229,17 @@
         [
           {
             "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Context": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
             "type": "main",
             "index": 0
           }

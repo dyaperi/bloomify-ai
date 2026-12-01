@@ -32,22 +32,6 @@
           "value": "BLOOMIFY_WF01_ID",
           "mode": "id"
         },
-        "workflowInputs": {
-          "values": [
-            {
-              "name": "access_token",
-              "type": "string"
-            },
-            {
-              "name": "required_role",
-              "type": "string"
-            },
-            {
-              "name": "action",
-              "type": "string"
-            }
-          ]
-        },
         "mode": "once"
       },
       "id": "d9a458ed-8edc-4e54-8117-5c19537802b5",
@@ -55,7 +39,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        220,
+        440,
         0
       ]
     },
@@ -88,21 +72,21 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        440,
+        660,
         0
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const b = $json;\nconst ALLOWED = {\n  submitted: ['revision_requested','quotation_pending','cancelled'],\n  quotation_pending: ['pending_payment','cancelled'],\n  pending_payment: ['payment_under_review','cancelled'],\n  payment_under_review: ['payment_verified','pending_payment','cancelled'],\n  payment_verified: ['preparing','cancelled'],\n  preparing: ['ready','cancelled'],\n  ready: ['out_for_delivery','completed','cancelled'],\n  out_for_delivery: ['completed','cancelled']\n};\nif (!b.order_id || !b.to_status) return [{ json: { success: false, error: { code: 'BAD_REQUEST' } } }];\nif (!Object.keys(ALLOWED).includes(b.from_status)) {\n  return [{ json: { success: false, error: { code: 'BAD_FROM_STATUS', message: 'status asal tidak sah' } } }];\n}\nif (!ALLOWED[b.from_status].includes(b.to_status)) {\n  return [{ json: { success: false, error: { code: 'INVALID_TRANSITION', message: b.from_status + ' -> ' + b.to_status } } }];\n}\nreturn [{ json: { ...b, actor_id: $('Auth Check').item.json.user_id } }];"
+        "jsCode": "// Payload asal (sebelum auth) — $json di sini ialah hasil auth.\nconst __req = $('Auth Context').first().json;\nconst b = __req;\nconst ALLOWED = {\n  submitted: ['revision_requested','quotation_pending','cancelled'],\n  quotation_pending: ['pending_payment','cancelled'],\n  pending_payment: ['payment_under_review','cancelled'],\n  payment_under_review: ['payment_verified','pending_payment','cancelled'],\n  payment_verified: ['preparing','cancelled'],\n  preparing: ['ready','cancelled'],\n  ready: ['out_for_delivery','completed','cancelled'],\n  out_for_delivery: ['completed','cancelled']\n};\nif (!b.order_id || !b.to_status) return [{ json: { success: false, error: { code: 'BAD_REQUEST' } } }];\nif (!Object.keys(ALLOWED).includes(b.from_status)) {\n  return [{ json: { success: false, error: { code: 'BAD_FROM_STATUS', message: 'status asal tidak sah' } } }];\n}\nif (!ALLOWED[b.from_status].includes(b.to_status)) {\n  return [{ json: { success: false, error: { code: 'INVALID_TRANSITION', message: b.from_status + ' -> ' + b.to_status } } }];\n}\nreturn [{ json: { ...b, actor_id: $('Auth Check').item.json.user_id } }];"
       },
       "id": "c0941a1e-c34d-4b89-b1ad-ee348b2547e8",
       "name": "Validate Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        880,
         0
       ]
     },
@@ -114,6 +98,23 @@
           "__rl": true,
           "mode": "id",
           "value": "BLOOMIFY_TABLE_ORDERS"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "order_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.order_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_status": "={{ $json.to_status }}"
+          },
+          "matchingColumns": [],
+          "schema": []
         }
       },
       "id": "55c6d0db-d2a7-4fbc-a4cf-94ddc977444b",
@@ -121,7 +122,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        880,
+        1100,
         0
       ]
     },
@@ -136,7 +137,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -151,8 +152,65 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Konteks auth: nilai ini DITETAPKAN DI SERVER, bukan oleh klien.\nconst h = $json.headers || {};\nconst raw = (h.authorization || h.Authorization || '');\nconst token = $json.access_token || raw.replace(/^Bearer\\s+/i, '');\nif (!token) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: 'seller' } }];\n}\nreturn [{ json: { ...$json, access_token: token, required_role: 'seller', action: 'order.status' } }];"
+      },
+      "id": "5e13ed65-334f-4389-bee9-fa4d9d0ce7cc",
+      "name": "Auth Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $('Validate Input').first().json;\nreturn [{ json: {\n  history_id: 'hst-' + v.order_id + '-' + Date.now(),\n  order_id: v.order_id,\n  status: v.to_status,\n  actor_id: $('Auth Check').first().json.user_id,\n  updated_at: new Date().toISOString()\n}}];"
+      },
+      "id": "919ff866-367d-4031-a47e-b75903c5ee22",
+      "name": "Build History",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "BLOOMIFY_TABLE_STATUS_HISTORY",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "history_id": "={{ $json.history_id }}",
+            "order_id": "={{ $json.order_id }}",
+            "status": "={{ $json.status }}",
+            "actor_id": "={{ $json.actor_id }}",
+            "updated_at": "={{ $json.updated_at }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "5e3af9cc-3812-413d-a7e0-7b1a8b120ac3",
+      "name": "Histori Status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        160
       ]
     }
   ],
@@ -161,7 +219,7 @@
       "main": [
         [
           {
-            "node": "Auth Check",
+            "node": "Auth Context",
             "type": "main",
             "index": 0
           }
@@ -213,6 +271,33 @@
         [
           {
             "node": "Respond",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Context": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build History": {
+      "main": [
+        [
+          {
+            "node": "Histori Status",
             "type": "main",
             "index": 0
           }

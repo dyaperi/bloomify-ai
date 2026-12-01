@@ -17,7 +17,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const input = $json;\nconst token = input.access_token;\nconst required = input.required_role || 'customer';\nif (!token || typeof token !== 'string' || token.length < 20) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: required } }];\n}\nreturn [{ json: { ...input, token, required_role: required } }];"
+        "jsCode": "const input = $json;\nconst token = input.access_token;\nconst required = input.required_role || 'customer';\nif (!token || typeof token !== 'string' || token.length < 20) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: required } }];\n}\n\n// Baca claim aal daripada token. Token DISAHKAN oleh Supabase pada nod seterusnya;\n// di sini kita hanya membaca claim untuk gerbang MFA.\nlet claims = {};\ntry {\n  const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');\n  claims = JSON.parse(Buffer.from(part, 'base64').toString('utf8'));\n} catch (e) {\n  claims = {};\n}\n\nreturn [{ json: { ...input, token, required_role: required,\n  aal: claims.aal || 'aal1', token_role: claims.role || null } }];"
       },
       "id": "ac8c9ade-d516-4d12-b10c-6ee5a6e2115f",
       "name": "Check Token Present",
@@ -74,7 +74,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const user = $json.id ? $json : null;\nconst prev = $('Check Token Present').item.json;\nif (!user) {\n  return [{ json: { success: false, error: { code: 'AUTH_INVALID_TOKEN' } } }];\n}\nconst meta = user.app_metadata || {};\nconst role = meta.role || (user.is_anonymous ? 'guest' : 'customer');\nconst required = prev.required_role;\n\nlet ok = true, code = null;\nif (required === 'seller' && role !== 'seller') { ok = false; code = 'AUTH_FORBIDDEN_ROLE'; }\nif (required !== 'seller' && required !== 'any' && role !== required) { ok = false; code = 'AUTH_FORBIDDEN_ROLE'; }\n\nreturn [{ json: { success: ok, error: code ? { code } : null,\n  user_id: user.id, role, email: user.email || null, required_role: required } }];"
+        "jsCode": "const user = $json.id ? $json : null;\nconst prev = $('Check Token Present').item.json;\nif (!user) {\n  return [{ json: { success: false, error: { code: 'AUTH_INVALID_TOKEN' } } }];\n}\n\nconst meta = user.app_metadata || {};\nconst role = meta.role || (user.is_anonymous ? 'guest' : 'customer');\nconst required = prev.required_role;\nconst aal = prev.aal || 'aal1';\n\nlet ok = true, code = null;\nif (required === 'seller' && role !== 'seller') { ok = false; code = 'AUTH_FORBIDDEN_ROLE'; }\nif (required !== 'seller' && required !== 'any' && role !== required) { ok = false; code = 'AUTH_FORBIDDEN_ROLE'; }\n\n// Operasi penjual WAJIB aal2 (MFA disahkan). Ini selari dengan is_seller() dalam SQL v3.\nif (ok && required === 'seller' && aal !== 'aal2') { ok = false; code = 'AUTH_MFA_REQUIRED'; }\n\nreturn [{ json: { success: ok, error: code ? { code } : null,\n  user_id: user.id, role, aal, email: user.email || null, required_role: required } }];"
       },
       "id": "25d43a26-df21-42d5-8bfb-d7dc172a13c3",
       "name": "Map Identity & Role",

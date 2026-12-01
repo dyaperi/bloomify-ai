@@ -32,22 +32,6 @@
           "value": "BLOOMIFY_WF01_ID",
           "mode": "id"
         },
-        "workflowInputs": {
-          "values": [
-            {
-              "name": "access_token",
-              "type": "string"
-            },
-            {
-              "name": "required_role",
-              "type": "string"
-            },
-            {
-              "name": "action",
-              "type": "string"
-            }
-          ]
-        },
         "mode": "once"
       },
       "id": "2219aa1b-b0bb-411b-bc17-29f2abc92b08",
@@ -55,7 +39,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        220,
+        440,
         0
       ]
     },
@@ -88,21 +72,21 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        440,
+        660,
         0
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const b = $json;\nconst req = b.request_id;\nif (!req) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'request_id diperlukan untuk idempotency' } } }];\nif (!b.design_id) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'design_id diperlukan' } } }];\nif (!b.customer_name || !b.contact) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'butiran pelanggan tidak lengkap' } } }];\nif (b.whatsapp_consent !== true && b.whatsapp_consent !== false) {\n  return [{ json: { success: false, error: { code: 'CONSENT_REQUIRED', message: 'whatsapp_consent mesti boolean' } } }];\n}\nreturn [{ json: { ...b, order_id: b.order_id || 'BLM-' + Date.now(), order_status: 'submitted' } }];"
+        "jsCode": "// Payload asal (sebelum auth) — $json di sini ialah hasil auth.\nconst __req = $('Auth Context').first().json;\nconst b = __req;\nconst req = b.request_id;\nif (!req) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'request_id diperlukan untuk idempotency' } } }];\nif (!b.design_id) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'design_id diperlukan' } } }];\nif (!b.customer_name || !b.contact) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'butiran pelanggan tidak lengkap' } } }];\nif (b.whatsapp_consent !== true && b.whatsapp_consent !== false) {\n  return [{ json: { success: false, error: { code: 'CONSENT_REQUIRED', message: 'whatsapp_consent mesti boolean' } } }];\n}\nreturn [{ json: { ...b, order_id: b.order_id || 'BLM-' + Date.now(), order_status: 'submitted' } }];"
       },
       "id": "4991635b-59a9-46c1-bec4-91e5b97cdce4",
       "name": "Validate Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        880,
         0
       ]
     },
@@ -114,6 +98,21 @@
           "__rl": true,
           "mode": "id",
           "value": "BLOOMIFY_TABLE_ORDERS"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ $json.order_id }}",
+            "customer_id": "={{ {{ $('Auth Check').item.json.user_id }} }}",
+            "design_id": "={{ $json.design_id }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "contact": "={{ $json.contact }}",
+            "order_status": "={{ $json.order_status }}",
+            "request_id": "={{ $json.request_id }}",
+            "whatsapp_consent": "={{ $json.whatsapp_consent }}"
+          },
+          "matchingColumns": [],
+          "schema": []
         }
       },
       "id": "324b3982-eb8c-46de-a144-4165cb34524a",
@@ -121,7 +120,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        880,
+        1100,
         0
       ]
     },
@@ -136,7 +135,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -151,8 +150,66 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Konteks auth: nilai ini DITETAPKAN DI SERVER, bukan oleh klien.\nconst h = $json.headers || {};\nconst raw = (h.authorization || h.Authorization || '');\nconst token = $json.access_token || raw.replace(/^Bearer\\s+/i, '');\nif (!token) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: 'customer' } }];\n}\nreturn [{ json: { ...$json, access_token: token, required_role: 'customer', action: 'order.create' } }];"
+      },
+      "id": "51d65d6d-a476-4803-a685-f80451b5cd3c",
+      "name": "Auth Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Satu baris order_items bagi setiap item pesanan.\nconst order = $('Validate Input').first().json;\nconst items = Array.isArray(order.items) ? order.items : [];\nif (!items.length) {\n  return [{ json: { item_id: 'itm-' + order.order_id + '-0', order_id: order.order_id,\n    catalogue_id: order.design_id, item_type: 'bouquet', quantity: 1,\n    unit_price_sen: Number(order.estimated_price_sen) || 0 } }];\n}\nreturn items.map((it, i) => ({ json: {\n  item_id: 'itm-' + order.order_id + '-' + i,\n  order_id: order.order_id,\n  catalogue_id: it.catalogue_id || it.flower_id || order.design_id,\n  item_type: it.item_type || 'flower',\n  quantity: Number(it.quantity) || 1,\n  unit_price_sen: Number(it.unit_price_sen) || 0\n}}));"
+      },
+      "id": "4f8a3ca8-0451-42b8-a28e-55adec6f3930",
+      "name": "Split Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "BLOOMIFY_TABLE_ORDER_ITEMS",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "item_id": "={{ $json.item_id }}",
+            "order_id": "={{ $json.order_id }}",
+            "catalogue_id": "={{ $json.catalogue_id }}",
+            "item_type": "={{ $json.item_type }}",
+            "quantity": "={{ $json.quantity }}",
+            "unit_price_sen": "={{ $json.unit_price_sen }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "f3aa9a3b-9881-47ee-a6cb-9fa6d4ea9734",
+      "name": "Order Items",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        160
       ]
     }
   ],
@@ -161,7 +218,7 @@
       "main": [
         [
           {
-            "node": "Auth Check",
+            "node": "Auth Context",
             "type": "main",
             "index": 0
           }
@@ -213,6 +270,33 @@
         [
           {
             "node": "Respond",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Context": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Items": {
+      "main": [
+        [
+          {
+            "node": "Order Items",
             "type": "main",
             "index": 0
           }

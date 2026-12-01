@@ -32,22 +32,6 @@
           "value": "BLOOMIFY_WF01_ID",
           "mode": "id"
         },
-        "workflowInputs": {
-          "values": [
-            {
-              "name": "access_token",
-              "type": "string"
-            },
-            {
-              "name": "required_role",
-              "type": "string"
-            },
-            {
-              "name": "action",
-              "type": "string"
-            }
-          ]
-        },
         "mode": "once"
       },
       "id": "b1befc0a-5f84-4644-b314-b779a764db3d",
@@ -55,7 +39,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        220,
+        440,
         0
       ]
     },
@@ -88,21 +72,21 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        440,
+        660,
         0
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const b = $json;\nif (!Array.isArray(b.items) || !b.items.length) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'items kosong' } } }];\nif (b.items.length > 12) return [{ json: { success: false, error: { code: 'TOO_MANY_FLOWERS', message: 'maksimum 12 jenis bunga' } } }];\nconst qty = b.items.reduce((n, i) => n + (Number(i.quantity) || 0), 0);\nif (qty > 60) return [{ json: { success: false, error: { code: 'TOO_MANY_STEMS', message: 'maksimum 60 tangkai' } } }];\nreturn [{ json: { ...b, job_id: 'job-' + Date.now(), request_id: b.request_id || 'req-' + Date.now() } }];"
+        "jsCode": "// Payload asal (sebelum auth) — $json di sini ialah hasil auth.\nconst __req = $('Auth Context').first().json;\nconst b = __req;\nif (!Array.isArray(b.items) || !b.items.length) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'items kosong' } } }];\nif (b.items.length > 12) return [{ json: { success: false, error: { code: 'TOO_MANY_FLOWERS', message: 'maksimum 12 jenis bunga' } } }];\nconst qty = b.items.reduce((n, i) => n + (Number(i.quantity) || 0), 0);\nif (qty > 60) return [{ json: { success: false, error: { code: 'TOO_MANY_STEMS', message: 'maksimum 60 tangkai' } } }];\nreturn [{ json: { ...b, job_id: 'job-' + Date.now(), request_id: b.request_id || 'req-' + Date.now() } }];"
       },
       "id": "018612f8-454a-450d-b6d2-027a8db8eee4",
       "name": "Validate Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        880,
         0
       ]
     },
@@ -129,7 +113,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        880,
+        1100,
         0
       ],
       "notes": "Guna credential DeepSeek n8n. Hanya menyediakan prompt — bukan harga, bukan kelulusan.",
@@ -162,7 +146,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1100,
+        1320,
         0
       ],
       "notes": "Header x-goog-api-key melalui credential. Kos dikenakan — perlu kelulusan pemilik.",
@@ -182,7 +166,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -197,7 +181,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -212,8 +196,85 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Konteks auth: nilai ini DITETAPKAN DI SERVER, bukan oleh klien.\nconst h = $json.headers || {};\nconst raw = (h.authorization || h.Authorization || '');\nconst token = $json.access_token || raw.replace(/^Bearer\\s+/i, '');\nif (!token) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: 'customer' } }];\n}\nreturn [{ json: { ...$json, access_token: token, required_role: 'customer', action: 'design.generate' } }];"
+      },
+      "id": "a845633c-300e-44d0-8f44-04f5b307d679",
+      "name": "Auth Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "BLOOMIFY_TABLE_DESIGNS",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "design_id": "={{ 'dsg-' + $json.job_id }}",
+            "owner_id": "={{ {{ $('Auth Check').item.json.user_id }} }}",
+            "specification_json": "={{ JSON.stringify($('Validate Spec').first().json.spec || $('Validate Spec').first().json.items || {}) }}",
+            "image_path": "={{ 'bouquet-designs/' + {{ $('Auth Check').item.json.user_id }} + '/' + $json.job_id + '.png' }}",
+            "estimated_price_sen": "={{ $('Validate Spec').first().json.estimated_price_sen || null }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "3e484021-5461-49c9-a881-f9aad078223c",
+      "name": "Save Design",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "BLOOMIFY_TABLE_DESIGN_JOBS",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_id": "={{ $json.job_id }}",
+            "owner_id": "={{ {{ $('Auth Check').item.json.user_id }} }}",
+            "status": "={{ $json.status }}",
+            "request_id": "={{ $json.request_id }}",
+            "result_design_id": "={{ 'dsg-' + $json.job_id }}",
+            "error_code": "={{ $json.error ? $json.error.code : null }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "aa2cfbfa-fe47-4a8e-a4f0-806cc1feb755",
+      "name": "Save Job",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        0
       ]
     }
   ],
@@ -222,7 +283,7 @@
       "main": [
         [
           {
-            "node": "Auth Check",
+            "node": "Auth Context",
             "type": "main",
             "index": 0
           }
@@ -292,6 +353,39 @@
       ]
     },
     "Prepare Job Result": {
+      "main": [
+        [
+          {
+            "node": "Save Design",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Context": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Design": {
+      "main": [
+        [
+          {
+            "node": "Save Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Job": {
       "main": [
         [
           {

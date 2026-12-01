@@ -32,22 +32,6 @@
           "value": "BLOOMIFY_WF01_ID",
           "mode": "id"
         },
-        "workflowInputs": {
-          "values": [
-            {
-              "name": "access_token",
-              "type": "string"
-            },
-            {
-              "name": "required_role",
-              "type": "string"
-            },
-            {
-              "name": "action",
-              "type": "string"
-            }
-          ]
-        },
         "mode": "once"
       },
       "id": "0da39aaa-2544-42fd-894b-90581aea9d89",
@@ -55,7 +39,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        220,
+        440,
         0
       ]
     },
@@ -88,21 +72,21 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        440,
+        660,
         0
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const b = $json;\nif (!b.design_id || !b.instruction) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'design_id dan instruction diperlukan' } } }];\nif (String(b.instruction).length > 400) return [{ json: { success: false, error: { code: 'INSTRUCTION_TOO_LONG' } } }];\nreturn [{ json: { ...b, revision_no: Number(b.revision_no) || 1 } }];"
+        "jsCode": "// Payload asal (sebelum auth) — $json di sini ialah hasil auth.\nconst __req = $('Auth Context').first().json;\nconst b = __req;\nif (!b.design_id || !b.instruction) return [{ json: { success: false, error: { code: 'BAD_REQUEST', message: 'design_id dan instruction diperlukan' } } }];\nif (String(b.instruction).length > 400) return [{ json: { success: false, error: { code: 'INSTRUCTION_TOO_LONG' } } }];\nreturn [{ json: { ...b, revision_no: Number(b.revision_no) || 1 } }];"
       },
       "id": "bee0a7e9-3ad2-4f50-a4dd-f204df18aa11",
       "name": "Validate Revision",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        880,
         0
       ]
     },
@@ -116,7 +100,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
+        1100,
         0
       ]
     },
@@ -143,7 +127,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1100,
+        1320,
         0
       ],
       "notes": "Menghantar BYTES imej asal — bukan prompt baharu.",
@@ -163,7 +147,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -178,7 +162,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -193,8 +177,52 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1320,
+        1540,
         200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Konteks auth: nilai ini DITETAPKAN DI SERVER, bukan oleh klien.\nconst h = $json.headers || {};\nconst raw = (h.authorization || h.Authorization || '');\nconst token = $json.access_token || raw.replace(/^Bearer\\s+/i, '');\nif (!token) {\n  return [{ json: { success: false, error: { code: 'AUTH_MISSING_TOKEN' }, required_role: 'customer' } }];\n}\nreturn [{ json: { ...$json, access_token: token, required_role: 'customer', action: 'design.refine' } }];"
+      },
+      "id": "8a8b06f9-5e33-49a4-b70b-4e334835a841",
+      "name": "Auth Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "BLOOMIFY_TABLE_DESIGN_REVISIONS",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "revision_id": "={{ 'rev-' + $json.design_id + '-' + $json.revision_no }}",
+            "design_id": "={{ $json.design_id }}",
+            "instruction": "={{ $('Validate Revision').first().json.instruction }}",
+            "image_path": "={{ 'design-revisions/' + {{ $('Auth Check').item.json.user_id }} + '/' + $json.design_id + '-r' + $json.revision_no + '.png' }}",
+            "revision_no": "={{ $json.revision_no }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "f20408ce-148d-41f5-83c0-edd0d37abe57",
+      "name": "Save Revision",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        0
       ]
     }
   ],
@@ -203,7 +231,7 @@
       "main": [
         [
           {
-            "node": "Auth Check",
+            "node": "Auth Context",
             "type": "main",
             "index": 0
           }
@@ -273,6 +301,28 @@
       ]
     },
     "Prepare Revision": {
+      "main": [
+        [
+          {
+            "node": "Save Revision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Context": {
+      "main": [
+        [
+          {
+            "node": "Auth Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Revision": {
       "main": [
         [
           {

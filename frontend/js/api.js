@@ -22,22 +22,22 @@ window.BloomifyAPI = (function () {
 
   /* Dokumen kontrak endpoint — untuk rujukan pembangun. */
   var ENDPOINTS = {
-    catalogue:        { method: "GET",  path: "/catalogue",            auth: false, desc: "Senarai bunga dan bahan yang tersedia" },
-    priceEstimate:    { method: "POST", path: "/price/estimate",       auth: false, desc: "Anggaran harga daripada komponen eksplisit" },
-    designGenerate:   { method: "POST", path: "/design/generate",      auth: true,  desc: "Jana imej konsep (Gemini) — pulangkan job_id" },
-    designRefine:     { method: "POST", path: "/design/refine",        auth: true,  desc: "Halus imej sedia ada berdasarkan arahan" },
-    designJob:        { method: "GET",  path: "/design/jobs",          auth: true,  desc: "Semak status kerja penjanaan" },
-    designSave:       { method: "POST", path: "/design/save",          auth: true,  desc: "Simpan reka bentuk ke akaun" },
-    designList:       { method: "GET",  path: "/design/list",          auth: true,  desc: "Reka bentuk tersimpan pengguna" },
-    ordersCreate:     { method: "POST", path: "/orders/create",        auth: true,  desc: "Hantar permintaan pesanan (idempotent)" },
-    ordersHistory:    { method: "GET",  path: "/orders/history",       auth: true,  desc: "Sejarah pesanan pengguna" },
-    ordersTrack:      { method: "GET",  path: "/orders/track",         auth: true,  desc: "Status pesanan milik pengguna" },
-    quotationRespond: { method: "POST", path: "/quotation/respond",    auth: true,  desc: "Terima atau tolak versi sebut harga" },
-    paymentUpload:    { method: "POST", path: "/payment/upload",       auth: true,  desc: "Muat naik resit (bucket peribadi)" },
-    deliverySlots:    { method: "GET",  path: "/delivery/slots",       auth: false, desc: "Slot pickup/penghantaran yang tersedia" },
-    notifications:    { method: "GET",  path: "/notifications",        auth: true,  desc: "Notifikasi dalam aplikasi" },
-    profile:          { method: "GET",  path: "/profile",              auth: true,  desc: "Profil pengguna" },
-    profileUpdate:    { method: "PATCH",path: "/profile",              auth: true,  desc: "Kemas kini profil" }
+    catalogue:        { method: "GET",  path: "/bloomify/catalogue",          auth: false, live: true,  desc: "Senarai bunga yang tersedia" },
+    priceEstimate:    { method: "POST", path: "/bloomify/price/estimate",     auth: false, live: true,  desc: "Anggaran harga daripada komponen eksplisit" },
+    designGenerate:   { method: "POST", path: "/bloomify/design/generate",    auth: true,  live: true,  desc: "Jana imej konsep (Gemini) — pulangkan job_id" },
+    designRefine:     { method: "POST", path: "/bloomify/design/refine",      auth: true,  live: true,  desc: "Halus imej sedia ada berdasarkan arahan" },
+    designJob:        { method: "GET",  path: "/design/jobs",                 auth: true,  live: false, desc: "BELUM ADA WORKFLOW — WF07 belum dibina" },
+    designSave:       { method: "POST", path: "/design/save",                 auth: true,  live: false, desc: "BELUM ADA WORKFLOW — WF14 belum dibina" },
+    designList:       { method: "GET",  path: "/design/list",                 auth: true,  live: false, desc: "BELUM ADA WORKFLOW — WF18 belum dibina" },
+    ordersCreate:     { method: "POST", path: "/bloomify/orders/create",      auth: true,  live: true,  desc: "Hantar permintaan pesanan (idempotent)" },
+    ordersHistory:    { method: "GET",  path: "/bloomify/orders/history",     auth: true,  live: true,  desc: "Sejarah pesanan pengguna" },
+    ordersTrack:      { method: "GET",  path: "/bloomify/orders/track",       auth: true,  live: true,  desc: "Status pesanan milik pengguna" },
+    quotationRespond: { method: "POST", path: "/bloomify/quotation/respond",  auth: true,  live: true,  desc: "Terima atau tolak versi sebut harga" },
+    paymentUpload:    { method: "POST", path: "/bloomify/payment/upload",     auth: true,  live: true,  desc: "Muat naik resit (bucket peribadi)" },
+    deliverySlots:    { method: "GET",  path: "/delivery/slots",              auth: false, live: false, desc: "BELUM ADA WORKFLOW — WF14 belum dibina" },
+    notifications:    { method: "GET",  path: "/bloomify/notifications",      auth: true,  live: true,  desc: "Notifikasi dalam aplikasi" },
+    profile:          { method: "GET",  path: "/profile",                     auth: true,  live: false, desc: "Guna Supabase terus (auth.getProfile) — bukan n8n" },
+    profileUpdate:    { method: "PATCH",path: "/profile",                     auth: true,  live: false, desc: "Guna Supabase terus (auth.updateProfile) — bukan n8n" }
   };
 
   function ApiError(code, message, meta) {
@@ -59,6 +59,14 @@ window.BloomifyAPI = (function () {
   }
 
   function call(name, payload) {
+    var _ep = ENDPOINTS[name];
+    if (_ep && _ep.live === false) {
+      return Promise.reject(new ApiError(
+        "NOT_IMPLEMENTED",
+        "Endpoint " + name + " belum mempunyai workflow n8n.",
+        { endpoint: name }
+      ));
+    }
     var ep = ENDPOINTS[name];
     if (!ep) {
       return Promise.reject(new ApiError("UNKNOWN_ENDPOINT", "Endpoint tidak dikenali: " + name));

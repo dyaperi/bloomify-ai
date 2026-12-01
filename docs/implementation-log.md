@@ -1055,6 +1055,77 @@ item. Tidak ditambah secara buta kerana ekspresi nod tidak boleh diuji tanpa MCP
 
 ---
 
+
+## Entri 016 — Persistensi Penuh + Keselamatan Workflow + Setup Automatik
+
+- **Tarikh:** 1 Disember 2026 · **Kelulusan:** pemilik meluluskan nod persistensi.
+- **Panggilan AI berbayar:** 0. **Push/deploy:** tiada. **Webhook awam:** tidak diaktifkan.
+
+### Pepijat kritikal ditemui (semua workflow rosak jika diimport begini)
+
+| # | Pepijat | Kesan | Pembetulan |
+|---|---|---|---|
+| C-01 | Nod Execute Workflow hanya ada **skema** input, tiada nilai | WF01 terima `undefined` → semua 401 | Nod `Auth Context` baharu menetapkan `access_token`, `required_role`, `action` di server; `workflowInputs` dibuang (passthrough) |
+| C-02 | Nod kod pertama selepas auth baca `$json` (= hasil auth) | Payload pesanan hilang → semua BAD_REQUEST | `const __req = $('Auth Context').first().json` di 13 workflow |
+| C-03 | Semua nod Data Table ada `columns: {}` / tiada `filters` | INSERT tulis baris kosong; UPDATE ubah semua baris | Pemetaan lajur + penapis ditambah pada 10 nod |
+| C-04 | WF01 tiada semakan MFA | Penjual aal1 boleh buat operasi penjual | `aal` dibaca dari JWT; `AUTH_MFA_REQUIRED` jika bukan aal2 |
+
+### Persistensi ditambah
+
+| Workflow | Nod baharu | Jadual |
+|---|---|---|
+| WF04 | Save Design, Save Job | `designs`, `design_jobs` |
+| WF05 | Save Revision | `design_revisions` |
+| WF08 | Split Items → Order Items (cabang selari, respons tidak berubah) | `order_items` |
+| WF15 | Build History → Histori Status (cabang selari) | `order_status_history` |
+
+Idempotensi: `revision_id`, `item_id`, `history_id`, `design_id` dijana secara deterministik
+daripada ID induk (bukan rawak).
+
+### Keputusan: jadual konfigurasi vs runtime
+
+| Runtime (ditulis workflow) | Konfigurasi penjual | Masa depan |
+|---|---|---|
+| flowers, orders, order_items, quotations, payments, receipts, notifications, designs, design_jobs, design_revisions, order_status_history | materials, time_slots, business_settings, deliveries | saved_designs, guest_sessions |
+
+### Setup automatik n8n (P3)
+
+Probe API: `GET /api/v1/workflows` → **401** (wujud, perlukan kunci). Empat endpoint disemak.
+
+| Fail | Fungsi |
+|---|---|
+| `scripts/n8n-setup.sh` | Import WF01 → simpan ID → `set-ids.py` → import 15 lagi → lapor. `--apply` diperlukan |
+| `n8n/tools/create-data-tables.py` | Cuba `/api/v1/data-tables`; jika tiada, arahkan manual. Tidak menganggap kejayaan |
+
+Kedua-duanya diuji: `bash -n` / `ast.parse` lulus; mod pratonton keluar tanpa kesan.
+
+### Frontend (P4)
+
+`api.js`: laluan dibetulkan kepada `/bloomify/...`; 5 endpoint tanpa workflow ditanda
+`live: false` → `NOT_IMPLEMENTED` (bukan 404 rangkaian). `docs/api-contracts.md` baharu.
+
+### Pengesahan
+
+| Semakan | Hasil |
+|---|---|
+| JSON 16 workflow | sah |
+| Graf: nama berganda / sambungan rosak / nod terasing | 0 |
+| Nod Data Table tanpa columns/filters | 0 |
+| Placeholder | 12 jenis (11 jadual + WF01) |
+| `node --check` 4 fail JS | lulus |
+
+**Static validation sahaja** — tiada workflow dijalankan. Pengesahan runtime memerlukan import.
+
+### Manual yang tinggal (5)
+
+1. Cipta 17 Data Table (`n8n/DATA-TABLES.md` atau `create-data-tables.py`)
+2. `python n8n/tools/set-ids.py --map n8n/ids.json`
+3. Import 16 workflow (`scripts/n8n-setup.sh --apply` atau UI)
+4. Pilih 4 credential pada nod yang bertanda
+5. Uji 1 panggilan setiap endpoint
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |
