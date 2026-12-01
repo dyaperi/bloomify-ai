@@ -449,9 +449,11 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; white-s
     z-index: 40;
   }
 
-  .sidebar__brand { padding: 0 0.4rem 0 0; }
+  .sidebar__brand { padding: 0 0.6rem 0 0; flex: none; }
+  .sidebar__brand span { display: none; }         /* hanya logo pada mudah alih */
   .sidebar__brand small, .sidebar__label, .sidebar__foot { display: none; }
-  .sidebar__nav { display: flex; gap: 0.3rem; }
+  .sidebar__nav { display: flex; gap: 0.3rem; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .sidebar__nav::-webkit-scrollbar { height: 0; }
   .sidebar__nav button { white-space: nowrap; padding: 0.45rem 0.7rem; font-size: 0.76rem; }
   .sidebar__nav .count { display: none; }
   .main { padding-top: 1rem; }
