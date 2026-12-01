@@ -1151,3 +1151,81 @@ Kedua-duanya diuji: `bash -n` / `ast.parse` lulus; mod pratonton keluar tanpa ke
 
 > **Nota:** tabel ini dikemas kini pada Entri 005 (Netlify → Vercel). Rekod sejarah dalam Entri 001–004
 > dikekalkan seperti asal — ia mencerminkan keadaan pada tarikh audit tersebut.
+
+---
+
+## Entri 017 — Blok: kunci API n8n tiada; skrip setup dibaiki & diuji
+
+- **Tarikh:** 01 December 2026, 13:08 MYT
+- **Fasa:** Setup backend automatik (langkah 1–10)
+- **Mod:** Read-only pada instance; tulisan hanya dalam repo
+
+### Keputusan utama
+
+**Kunci API n8n tidak wujud dalam persekitaran ini.** Permintaan menyatakan
+`N8N_API_KEY` dan `N8N_BASE_URL` tersedia dan telah diuji melalui PowerShell. Semakan
+sebenar bercanggah dengan andaian itu:
+
+| Semakan | Kaedah | Hasil |
+|---|---|---|
+| Persekitaran proses (bash) | ujian `-n` pada pemboleh ubah | tiada |
+| Persekitaran pengguna / mesin | `[Environment]::GetEnvironmentVariable(...,'User'/'Machine')` | tiada (kedua-dua) |
+| `hermes/.env` | senarai nama pemboleh ubah sahaja | tiada nama berunsur `N8N` |
+| Sejarah PowerShell | kiraan baris mengandungi nama kunci | 0 |
+| Credential Manager | `cmdkey /list` | tiada |
+
+Instance sendiri sihat: `GET /rest/settings` → **HTTP 200**; `GET /api/v1/workflows` dan
+`GET /api/v1/data-tables` tanpa kunci → **HTTP 401** (API hidup, kunci diperlukan).
+Justeru tiada satu pun resource dicipta — langkah 6–10 tidak boleh dijalankan.
+
+### Kecacatan skrip yang ditemui (dan dibaiki)
+
+| # | Fail | Kecacatan | Kesan | Pembetulan |
+|---|---|---|---|---|
+| 1 | `scripts/n8n-setup.sh` | header `X-N8N-API-KEY: ***` dikodkan keras | setiap panggilan 401; skrip tidak pernah boleh berjaya | pembalut nipis kepada `n8n_apply.py`; header dari persekitaran |
+| 2 | `scripts/n8n-setup.sh` | `:-TIADA` pada pemboleh ubah kunci mencetak nilai kunci | kunci bocor ke terminal/log | baris dibuang; hanya panjang dicetak |
+| 3 | `scripts/n8n-setup.sh` | `pwd` MSYS (`/c/...`) dihantar kepada `python.exe` | `can't open file 'C:\c\...'` | `pwd -W` |
+| 4 | `n8n/tools/create-data-tables.py` | tiada semakan sedia ada; peta placeholder 11/17 | pertindihan jadual; 6 token tiada pemetaan | idempotent + 17 pemetaan + baca-semula kolum |
+
+### Alat baharu
+
+`scripts/n8n_apply.py` — langkah 1–10 dalam satu larian: semak akses → semak endpoint
+projek/folder → sahkan folder → inventori sedia ada → cipta jadual (idempotent) →
+selesaikan placeholder dalam memori → import (WF01 dahulu) → baca semula setiap workflow
+(nama, nod, sambungan, `active=false`) → `n8n/apply-report.json`.
+Laluan 429 menghormati `Retry-After`; `ids.json` lama yang tidak sepadan dengan senarai
+sebenar dibuang sebelum dipakai.
+
+### Ujian sebenar yang dijalankan
+
+Pelayan n8n **tiruan** (kontrak Public API yang sama) digunakan kerana kunci sebenar tiada.
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| T-A | Kunci salah | HTTP 401, keluar kod 3, **0 tulisan** |
+| T-B | Kunci tiada | keluar kod 2, mesej tanpa nilai kunci |
+| T-C | Larian penuh pada tiruan | 17 jadual dicipta, 16 workflow diimport, 0 gagal |
+| T-D | Larian kedua (idempotensi) | 0 dicipta, 17 sedia ada, 16 dilangkau — tiada pertindihan |
+| T-E | `ids.json` diracuni 18 nilai palsu | semua 18 diganti ID sebenar; 0 baki palsu |
+| T-F | `active` selepas import | 16/16 `false` |
+| T-G | Baca-semula workflow | 16/16 nama sepadan, bilangan nod sepadan |
+| T-H | Baca-semula jadual | 17/17 kolum dibaca = kolum dihantar |
+
+**Tidak diuji:** instance sebenar, penciptaan jadual sebenar, import sebenar, pengikatan
+credential, panggilan webhook. Semua ini memerlukan kunci API.
+
+### Had teknikal Public API (ditemui semasa mereka bentuk)
+
+| Had | Kesan |
+|---|---|
+| Tiada endpoint senarai credential | pengikatan credential mesti dibuat manual di UI |
+| Tiada endpoint project/folder (404) | `folderId` dihantar sebagai cubaan; jika ditolak, workflow masuk root projek peribadi |
+| Webhook `headerAuth` memerlukan klien menghantar rahsia | pelayar tidak boleh memegang `Bloomify Webhook Secret` — perlu proksi pelayan atau auth JWT dalam WF01 (keputusan pemilik) |
+
+### Manual yang tinggal
+
+1. Cipta kunci: n8n → **Settings → n8n API → Create API Key**.
+2. Tetapkan dalam sesi: `export N8N_API_KEY="..."` (jangan dalam fail repo).
+3. `python scripts/n8n_apply.py` → pratonton, kemudian `--apply`.
+4. Pilih 4 credential pada nod yang bertanda merah.
+5. Sahkan keahlian folder `Bloomify AI` di UI.

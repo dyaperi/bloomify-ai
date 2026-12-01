@@ -5,6 +5,30 @@ melihat execution yang berjaya sendiri.
 
 ---
 
+## 0. Cara terpantas — satu perintah (disyorkan)
+
+`scripts/n8n_apply.py` melakukan langkah 2, 3, 4 dan 5 di bawah sekali gus, dengan
+pengesahan baca-semula dan tanpa pertindihan. Ia membaca kunci daripada persekitaran
+sahaja dan tidak pernah mencetaknya.
+
+```bash
+export N8N_BASE_URL="https://n8n.demoappchat.com"
+export N8N_API_KEY="..."          # jangan tampal dalam sembang atau dalam fail repo
+
+python scripts/n8n_apply.py                      # pratonton: tiada apa-apa ditulis
+python scripts/n8n_apply.py --apply \
+       --folder-id poXAWVawHdQqPtK3              # import sebenar
+```
+
+Placeholder (12 token) diselesaikan **dalam memori** — fail JSON dalam `n8n/workflows/`
+tidak diubah, jadi repo kekal bersih tanpa ID khusus instance. `n8n/ids.json` dan
+`n8n/apply-report.json` dijana sebagai rekod dan sudah di-`.gitignore`.
+
+Selepas larian, `n8n/apply-report.json` memuatkan bukti bagi setiap sumber: HTTP status,
+ID yang dipulangkan pelayan, bilangan nod dibaca semula, dan `active` (mesti `false`).
+
+---
+
 ## 1. Persediaan awal
 
 | Item | Nilai |
