@@ -693,6 +693,98 @@ Ujian ini **tidak** dilaporkan PASS.
 
 ---
 
+
+## Entri 011 — Integrasi Sebenar Supabase (kredensial diterima)
+
+- **Tarikh:** 1 Disember 2026
+- **Mod:** Integrasi sebenar + ujian langsung terhadap projek Supabase.
+- **Tiada** panggilan AI berbayar. **Tiada** MCP. **Tiada** deploy/push.
+
+### Konfigurasi
+
+`js/config.js` kini mengandungi nilai **awam** sahaja:
+
+| Nilai | Status |
+|---|---|
+| `supabaseUrl` | `https://zjhxktwhlrbvcgmbxfff.supabase.co` |
+| `supabasePublishableKey` | `sb_publishable_…` (awam mengikut reka bentuk Supabase) |
+| `apiBase` (n8n) | masih kosong — MCP tidak tersedia |
+
+### Keadaan projek Supabase (disahkan melalui API)
+
+| Perkara | Nilai | Kesan |
+|---|---|---|
+| E-mel signup | Aktif | Daftar berfungsi |
+| `mailer_autoconfirm` | **false** | Log masuk disekat sehingga e-mel disahkan |
+| Anonymous sign-in | **Dimatikan** | Kod sedia, provider belum aktif |
+| Google | **Dimatikan** | Kod sedia, provider belum aktif |
+| Bucket storan | **Kosong** | Muat naik 400 |
+| `public.profiles` | **Tiada** | `PGRST205` |
+
+### Ujian sebenar dijalankan
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| S-01 | Modul SDK dimuat dari CDN | PASS — `BloomifyAuth.configured === true`, 0 ralat |
+| S-02 | Pendaftaran melalui API | PASS — pengguna dicipta, `confirmation_sent_at` diisi, sesi **tiada** |
+| S-03 | Log masuk akaun belum disahkan | PASS — ditolak, mesej BM "E-mel anda belum disahkan…" |
+| S-04 | Pendaftaran melalui borang UI | PASS — permintaan sampai ke Supabase; had kadar mengembalikan mesej BM |
+| S-05 | Pemetaan kod ralat Supabase | PASS — `email_not_confirmed`, `over_email_send_rate_limit` diterjemah |
+| S-06 | Auth guard tanpa sesi | PASS — `/customer/profil.html` → `/customer/login.html?next=…` |
+| S-07 | Auth guard dengan Supabase aktif | PASS — tiada sepanduk "pratonton" lagi |
+| S-08 | Log masuk tetamu | PASS (ditolak dengan betul) — `anonymous_provider_disabled` |
+| S-09 | Muat naik storan | PASS (ditolak dengan betul) — HTTP 400, bucket tiada |
+| S-10 | Signed URL objek tiada | PASS (ditolak) — 404 `NoSuchKey` |
+| S-11 | Baca `profiles` | PASS (ditolak) — `PGRST205` |
+
+**Semua ujian di atas ialah ujian penolakan atau penciptaan tanpa sesi.** Ujian
+**positif** (log masuk berjaya, sesi, RLS pemilik, seller AAL2, signed URL sah) belum
+dapat dijalankan — lihat §Blocker.
+
+### Fail diubah
+
+| Fail | Perubahan |
+|---|---|
+| `js/config.js` | URL + publishable key; `features.auth = true` |
+| `js/auth-service.js` | Sertakan `code` ralat Supabase dalam hasil |
+| `js/page-auth.js` | Ditulis semula: signIn/signUp/reset sebenar, pemetaan ralat BM, panel "semak e-mel", reset kata laluan |
+| `customer/login.html` | Butang Google berfungsi, panel "Lupa kata laluan", borang kata laluan baharu |
+| `customer/register.html` | Panel pengesahan e-mel |
+| `customer/redirect.html` | **Baharu** — callback OAuth |
+| 4 halaman akaun | Muat `auth-service.js` (module) + `auth-guard.js` |
+| `docs/supabase-setup-guide.md` | **Baharu** — panduan berdasarkan keadaan projek sebenar |
+| `docs/supabase-setup.sql` | Tambah polisi penjual membaca resit + amaran |
+
+### Fasa C — n8n
+
+Satu semakan MCP terkawal: tool n8n **tidak terdaftar** dalam registry sesi ini.
+Dihentikan. Workflow JSON tidak diubah lagi; panduan import sedia ada kekal.
+
+### Fasa D — AI (disahkan daripada dokumentasi rasmi, 1 Dis 2026)
+
+| Model | Kos output imej (1K) |
+|---|---|
+| `gemini-2.5-flash-image` (dalam WF04) | **$0.039 / imej** |
+| Gemini 3.1 Flash Image (Nano Banana 2) | $0.067 / imej |
+| Nano Banana 2.1 | $0.0336 / imej |
+| Gemini 3 Pro Image | $0.134 / imej (1K–2K) |
+
+Input teks/imej `gemini-2.5-flash-image`: $0.30 / 1M token.
+Anggaran: satu reka bentuk + 3 penghalusan ≈ **$0.16** (~RM 0.67 pada 4.15).
+**Tiada permintaan dihantar.** Kelulusan diperlukan.
+
+### Blocker
+
+| # | Perkara | Tindakan diperlukan |
+|---|---|---|
+| 1 | E-mel belum disahkan | Jalankan SQL, kemudian sahkan akaun ujian **atau** matikan "Confirm email" untuk pembangunan |
+| 2 | Had kadar e-mel | Tunggu / naikkan had / guna satu akaun |
+| 3 | Anonymous & Google dimatikan | Aktifkan dalam dashboard |
+| 4 | Bucket + profiles tiada | Jalankan `docs/supabase-setup.sql` |
+| 5 | MCP n8n tiada | Import manual mengikut `docs/n8n-import-guide.md` |
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |

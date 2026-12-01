@@ -20,10 +20,12 @@
    ============================================================ */
 
 window.BLOOMIFY_CONFIG = {
-  /* Kosong = belum dikonfigurasi */
-  apiBase: "",              // cth. "https://n8n.contoh.com/webhook"
-  supabaseUrl: "",
-  supabasePublishableKey: "",
+  /* Backend n8n — masih belum disambung (MCP tidak tersedia) */
+  apiBase: "",
+
+  /* Supabase — nilai AWAM sahaja */
+  supabaseUrl: "https://zjhxktwhlrbvcgmbxfff.supabase.co",
+  supabasePublishableKey: "sb_publishable_ysNMx5ouFhttnwmBo-cG5A_S_wdGHXr",
 
   appName: "Bloomify AI",
   currency: "MYR",
@@ -32,8 +34,8 @@ window.BLOOMIFY_CONFIG = {
 
   /* Bendera paparan — bukan pengesahan kesediaan backend */
   features: {
-    auth: false,
-    catalogue: false,
+    auth: true,        // dikonfigurasi — belum diuji menyeluruh
+    catalogue: false,  // n8n belum disambung
     studio: false,
     orders: false,
     payments: false,

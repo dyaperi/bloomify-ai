@@ -75,14 +75,14 @@ async function signUp({ email, password, name, phone, whatsappConsent, redirectT
       }
     }
   });
-  if (error) return { ok: false, reason: "auth_error", error: error.message };
+  if (error) return { ok: false, reason: "auth_error", code: error.code || error.error_code || null, error: error.message };
   return { ok: true, needsVerification: !data.session, user: data.user };
 }
 
 async function signIn({ email, password }) {
   if (!client) return notConfigured();
   const { data, error } = await client.auth.signInWithPassword({ email, password });
-  if (error) return { ok: false, reason: "auth_error", error: error.message };
+  if (error) return { ok: false, reason: "auth_error", code: error.code || error.error_code || null, error: error.message };
   return { ok: true, session: data.session, user: data.user };
 }
 

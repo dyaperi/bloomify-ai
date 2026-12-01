@@ -133,6 +133,22 @@
               </button>
             </form>
 
+            <div class="panel" id="registerDone" hidden style="margin-top:1rem">
+              <div class="panel__body">
+                <div class="alert alert--success" style="margin-bottom:.8rem">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.2 8.4l3 3 6.6-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span><strong>Akaun dicipta.</strong> Semak e-mel anda untuk mengesahkan.</span>
+                </div>
+                <p style="font-size:.88rem;color:var(--text-soft)">
+                  Kami menghantar pautan pengesahan ke <strong data-email>e-mel anda</strong>.
+                  Klik pautan itu, kemudian log masuk.
+                </p>
+                <a class="btn btn--ghost btn--sm" href="/customer/login.html" style="margin-top:.9rem">Ke halaman log masuk</a>
+              </div>
+            </div>
+
             <p style="margin-top:1.4rem;font-size:.86rem;color:var(--text-soft)">
               Sudah ada akaun? <a href="/customer/login.html" style="text-decoration:underline;text-underline-offset:2px">Log masuk</a>
             </p>
@@ -203,6 +219,7 @@
   <script src="/js/api.js"></script>
   <script src="/js/ui.js"></script>
   <script src="/js/sample-data.js"></script>
+  <script type="module" src="/js/auth-service.js"></script>
   <script src="/js/page-auth.js"></script>
 </body>
 </html>

@@ -148,3 +148,24 @@ create policy "receipts_no_delete"
 -- • service_role key hanya untuk n8n / server. JANGAN letak dalam frontend.
 -- • RLS melindungi Supabase sahaja — Data Table n8n mempunyai kawalan sendiri.
 -- • Uji dasar dengan dua akaun berbeza: cuba akses folder akaun lain (mesti 403).
+
+-- ------------------------------------------------------------
+-- 6. PENJUAL MEMBACA RESIT (untuk pengesahan manual)
+-- Jalankan SELEPAS peranan seller ditetapkan pada akaun.
+-- ------------------------------------------------------------
+create or replace function public.is_seller()
+returns boolean
+language sql stable
+as $$
+  select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'seller', false);
+$$;
+
+drop policy if exists "receipts_seller_read" on storage.objects;
+create policy "receipts_seller_read"
+  on storage.objects for select
+  to authenticated
+  using (bucket_id = 'payment-receipts' and public.is_seller());
+
+-- AMARAN: polisi ini membenarkan semua penjual membaca semua resit.
+-- Untuk MVP satu-florist ia boleh diterima; untuk berbilang penjual,
+-- hadkan mengikut order_id dalam laluan objek.
