@@ -270,26 +270,37 @@
       return;
     }
 
+    var payload = {
+      occasion: state.occasion,
+      size: state.size,
+      wrap: state.wrap,
+      ribbon: state.ribbon,
+      notes: state.notes || "",
+      budget: state.budget ? Math.round(Number(state.budget) * 100) : null,
+      palette: (state.palettes && state.palettes[0]) || "lavender",
+      flowers: Object.keys(state.flowers).map(function (id) {
+        return { id: id, quantity: state.flowers[id] };
+      })
+    };
+
+    /* Mod demo: AI hidup dimatikan (ALLOW_LIVE_AI=false) — papar contoh pra-jana.
+       Tiada rangkaian, tiada kos, tiada kebergantungan pada backend. */
+    if (window.BLOOMIFY_DEMO && window.BLOOMIFY_LIVE_AI !== true) {
+      renderDemo(payload, "demo");
+      return;
+    }
+
     var auth = window.BloomifyAuth;
+    if (!auth || typeof auth.getSession !== "function") {
+      renderDemo(payload, "no_auth_module");
+      return;
+    }
     auth.getSession().then(function (session) {
       if (!session) {
         UI.toast("Log masuk diperlukan", "Log masuk untuk menjana imej bouquet.", "notice");
         location.assign("/customer/login.html?next=" + encodeURIComponent("/customer/studio.html"));
         return;
       }
-
-      var payload = {
-        occasion: state.occasion,
-        size: state.size,
-        wrap: state.wrap,
-        ribbon: state.ribbon,
-        notes: state.notes || "",
-        budget: state.budget ? Math.round(Number(state.budget) * 100) : null,
-        palette: (state.palettes && state.palettes[0]) || "lavender",
-        flowers: Object.keys(state.flowers).map(function (id) {
-          return { id: id, quantity: state.flowers[id] };
-        })
-      };
 
       var label = el.generate.textContent;
       el.generate.disabled = true;
@@ -307,11 +318,13 @@
           var b = out.body;
 
           if (!b || b.success !== true) {
-            var msg = (b && b.error && b.error.message) || "Penjanaan gagal.";
-            if (out.status === 429) msg = "Had harian penjanaan anda telah dicapai. Cuba lagi esok.";
-            if (out.status === 503 && b.error && b.error.code === "QUOTA_UNAVAILABLE")
-              msg = "Kuota tidak dapat disemak, jadi penjanaan disekat untuk mengelakkan kos tidak dijangka.";
-            UI.toast("Tidak dijana", msg, "danger");
+            var code = b && b.error && b.error.code;
+            if (out.status === 429) {
+              UI.toast("Had dicapai", "Had harian penjanaan anda telah dicapai. Cuba lagi esok.", "danger");
+              return;
+            }
+            /* AI hidup dimatikan atau gagal — tunjuk contoh demo berlabel. */
+            renderDemo(payload, code);
             return;
           }
 
@@ -326,6 +339,63 @@
         });
     });
   });
+
+  /* Contoh demo berlabel — BUKAN penjanaan langsung */
+  function renderDemo(payload, code) {
+    var DD = window.BLOOMIFY_DEMO;
+    if (!DD) { UI.toast("Tidak dijana", "AI dimatikan dan tiada imej demo.", "danger"); return; }
+
+    var flowerNames = Object.keys(state.flowers).map(function (id) {
+      var f = (D.flowers || []).filter(function (x) { return x.id === id; })[0];
+      return f ? f.name : id;
+    });
+
+    var hit = DD.pick({
+      palette: payload.palette,
+      occasion: payload.occasion,
+      wrap: payload.wrap,
+      ribbon: payload.ribbon,
+      flowerNames: flowerNames
+    });
+
+        var host = el.previewEmpty.parentElement;
+    var img = host.querySelector("#aiImage");
+    if (!img) {
+      img = document.createElement("img");
+      img.id = "aiImage";
+      img.className = "studio-preview__img";
+      img.alt = "Contoh reka bentuk bouquet (imej demo)";
+      img.style.cssText = "width:100%;border-radius:var(--radius-lg);display:block";
+      host.insertBefore(img, el.previewEmpty);
+    }
+    img.src = hit.src;
+    img.hidden = false;
+    el.previewEmpty.hidden = true;
+
+    var badge = host.querySelector("#demoBadge");
+    if (!badge) {
+      badge = document.createElement("p");
+      badge.id = "demoBadge";
+      badge.style.cssText = "margin:.6rem 0 0;font-size:.74rem;letter-spacing:.08em;" +
+        "text-transform:uppercase;color:var(--plum);background:var(--lav-100);" +
+        "display:inline-block;padding:.25rem .6rem;border-radius:999px";
+      host.insertBefore(badge, img.nextSibling);
+    }
+    badge.textContent = "Contoh reka bentuk AI (pra-jana)";
+
+    var desc = host.querySelector("#aiDescription");
+    if (!desc) {
+      desc = document.createElement("p");
+      desc.id = "aiDescription";
+      desc.style.cssText = "margin-top:.7rem;font-size:.88rem;color:var(--text-soft)";
+      host.appendChild(desc);
+    }
+    desc.textContent = hit.meta.style + " — padanan " +
+      (payload.occasion || "majlis") + ", palet " + (payload.palette || "lavender") +
+      ". Imej contoh sedia ada untuk demo, bukan dijana secara langsung.";
+
+    UI.toast("Imej contoh dipaparkan", "Penjanaan AI hidup dimatikan untuk demo.", "notice");
+  }
 
   /* Papar imej + deskripsi + anggaran sebenar daripada server */
   function renderResult(b) {

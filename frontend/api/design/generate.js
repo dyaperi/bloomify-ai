@@ -14,6 +14,17 @@ const PUBLISHABLE = "sb_publishable_ysNMx5ouFhttnwmBo-cG5A_S_wdGHXr";
 const MODEL = "gemini-2.5-flash-image";
 const DAILY_LIMIT = 3;          // per pengguna
 const MAX_BODY = 8 * 1024;
+const IP_WINDOW_MS = 36e5;
+const IP_LIMIT = 15;
+
+const ipHits = new Map();
+function ipAllowed(ip) {
+  const now = Date.now();
+  const hits = (ipHits.get(ip) || []).filter(t => now - t < IP_WINDOW_MS);
+  if (hits.length >= IP_LIMIT) { ipHits.set(ip, hits); return false; }
+  hits.push(now); ipHits.set(ip, hits);
+  return true;
+}
 
 const CATALOGUE = {
   "flr-rose-cream":     { name: "rose krim",        sen: 650 },
@@ -68,7 +79,12 @@ export default async function handler(req, res) {
   // 1. Sahkan token dengan Supabase
   let user;
   try {
-    const r = await fetch(`${SUPA}/auth/v1/user`, {
+    const r = await fetc  // Suis kelulusan: penjanaan hidup hanya apabila pemilik membenarkan secara eksplisit.
+  if (String(process.env.ALLOW_LIVE_AI || "").toLowerCase() !== "true") {
+    return bad(res, "AI_DISABLED", "Penjanaan AI dimatikan. Pemilik perlu menetapkan ALLOW_LIVE_AI=true.", 503);
+  }
+
+h(`${SUPA}/auth/v1/user`, {
       headers: { apikey: PUBLISHABLE, Authorization: `Bearer ${token}` }
     });
     if (!r.ok) return bad(res, "AUTH_INVALID", "Sesi tidak sah.", 401);
@@ -78,21 +94,36 @@ export default async function handler(req, res) {
     return bad(res, "AUTH_UNAVAILABLE", "Tidak dapat mengesahkan sesi.", 503);
   }
 
-  // 2. Kuota (gagal tertutup)
+  // 2. Kuota — SISIP dahulu, kemudian kira.
+  //    Ini menutup perlumbaan: N permintaan serentak menyisip N baris, dan hanya
+  //    mereka yang kiraan (termasuk baris sendiri) <= had dibenarkan meneruskan.
   let used;
   try {
-    const r = await fetch(
-      `${SUPA}/rest/v1/ai_generations?select=id&user_id=eq.${user.id}&created_at=gte.${new Date(Date.now() - 864e5).toISOString()}`,
+    const ins = await fetch(`${SUPA}/rest/v1/ai_generations`, {
+      method: "POST",
+      headers: { apikey: PUBLISHABLE, Authorization: `Bearer ${token}`,
+                 "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ user_id: user.id })
+    });
+    if (!ins.ok) throw new Error("insert " + ins.status);
+
+    const cnt = await fetch(
+      `${SUPA}/rest/v1/ai_generations?select=id&user_id=eq.${user.id}` +
+      `&created_at=gte.${new Date(Date.now() - 864e5).toISOString()}`,
       { headers: { apikey: PUBLISHABLE, Authorization: `Bearer ${token}`, Prefer: "count=exact" } }
     );
-    if (!r.ok) throw new Error(String(r.status));
-    used = Number((r.headers.get("content-range") || "0/0").split("/")[1] || 0);
-  } catch {
+    if (!cnt.ok) throw new Error("count " + cnt.status);
+    used = Number((cnt.headers.get("content-range") || "0/0").split("/")[1] || 0);
+  } catch (e) {
     return bad(res, "QUOTA_UNAVAILABLE", "Kuota tidak dapat disemak — penjanaan disekat untuk keselamatan kos.", 503);
   }
-  if (used >= DAILY_LIMIT) {
+  if (used > DAILY_LIMIT) {
     return bad(res, "QUOTA_EXCEEDED", `Had harian ${DAILY_LIMIT} penjanaan dicapai.`, 429);
   }
+
+  // 2b. Had kadar per IP (pertahanan berlapis, per instance)
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+  if (!ipAllowed(ip)) return bad(res, "RATE_LIMITED", "Terlalu banyak permintaan. Cuba sebentar lagi.", 429);
 
   // 3. Sahkan input
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
@@ -149,13 +180,6 @@ export default async function handler(req, res) {
   } catch {
     return bad(res, "AI_UNREACHABLE", "Gemini tidak dapat dihubungi.", 502);
   }
-
-  // 5. Rekod penggunaan (jika gagal, jangan gagalkan respons)
-  fetch(`${SUPA}/rest/v1/ai_generations`, {
-    method: "POST",
-    headers: { apikey: PUBLISHABLE, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ user_id: user.id })
-  }).catch(() => {});
 
   return res.status(200).json({
     success: true,
