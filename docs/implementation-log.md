@@ -391,6 +391,85 @@ Cara ia berfungsi (4 langkah) · CTA · Footer.
 
 ---
 
+
+## Entri 008 — Fasa 1.1: Refinement UI/UX Landing Page
+
+- **Tarikh:** 1 Disember 2026
+- **Mod:** Frontend sahaja. Tiada workflow, Data Table, API, deploy atau push.
+- **Sebab:** hasil semakan pengguna melalui Live Server.
+
+### Ringkasan perubahan
+
+| # | Perkara | Sebelum | Selepas |
+|---|---|---|---|
+| 1 | Imej hero | Ilustrasi SVG abstrak | Foto bouquet sebenar (imej konsep) |
+| 2 | Kad katalog | Ilustrasi SVG dijana JS | 7 foto Pexels, krop seragam |
+| 3 | Studio AI | Teks + 3 kotak langkah | Panel UI boleh dilihat (tidak berfungsi) |
+| 4 | Proses | Nombor sahaja | Ikon SVG + label "Langkah 0N" |
+| 5 | Jarak seksyen | 4.5–8.5 rem | 3–6 rem |
+| 6 | Logo | 34 px | 44 px (36 px mudah alih) |
+| 7 | Lokasi "Kuala Lumpur" | Disebut di 3 tempat | **Dibuang** — belum disahkan |
+| 8 | Rujukan WF02 / Data Table | Terlihat di nota katalog | **Dibuang** dari teks awam |
+
+### Imej
+
+- 7 foto daripada **Pexels** (Pexels License) — percuma untuk komersial, tiada atribusi wajib.
+- Disimpan sebagai `frontend/assets/images/*.jpg`, dikrop dengan Pillow:
+  hero 900×1058 (4:4.7), kad 720×778 (5:5.4), kualiti 82–84.
+- Kredit penuh: `docs/image-credits.md` (di luar sempadan deploy).
+- Fail SVG lama `hero-bouquet.svg` dibuang (tidak digunakan).
+- Setiap kad dan hero dilabel **"Imej konsep"** / **"Data contoh"** supaya tidak
+  disalah anggap sebagai kerja florist sebenar.
+
+### Fail diubah
+
+| Fail | Perubahan |
+|---|---|
+| `frontend/index.html` | Hero foto, sorotan Studio AI, panel demo, ikon langkah, footer baharu |
+| `frontend/js/sample-data.js` | Medan `image` + `alt`, deskripsi sepadan foto, harga diselaraskan |
+| `frontend/js/landing.js` | Penjana SVG dibuang (~200 baris → 8 KB); render `<img>` |
+| `frontend/css/global.css` | Jarak, kontras teks, wash lavender/sage lebih kuat |
+| `frontend/css/customer.css` | Foto kad, panel demo, ikon, footer, tag legap |
+| `frontend/css/responsive.css` | Blok refinement untuk 900 / 640 / 380 px |
+| `docs/image-credits.md` | **Baharu** — kredit & lesen imej |
+| `frontend/assets/images/*.jpg` | **Baharu** — 7 foto |
+
+### Ujian (Chromium, pelayar sebenar)
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| R-01 | Ralat konsol | PASS — 0 ralat |
+| R-02 | Desktop 1440×900 | PASS — `scrollWidth` 1425 ≤ 1440 |
+| R-03 | Mudah alih 390×844 | PASS — `scrollWidth` = `innerWidth` = 390 |
+| R-04 | Semua imej dimuat | PASS — 7/7 (lazy-load disahkan selepas tatal trek) |
+| R-05 | Semua imej ada `alt` | PASS |
+| R-06 | Tiada "Kuala Lumpur" | PASS — imbasan teks kosong |
+| R-07 | Tiada "WF02" / "Data Table" / "Netlify" | PASS |
+| R-08 | Pautan kosong (`href="#"`) | PASS — 0 |
+| R-09 | Penjajaran harga kad | PASS — `.card__foot` `margin-top:auto` + clamp 3 baris |
+| R-10 | Panel demo studio dilabel | PASS — "Pratonton · tidak berfungsi" |
+| R-11 | Nav mudah alih & toast | PASS — diuji terdahulu, tidak regress |
+
+### Pepijat ditemui semasa refinement
+
+1. **Foto hero menyatu dengan latar** — krop terlalu longgar; dikrop semula 72% → dan ditambah garis bingkai + vignette pada `arch`.
+2. **Nombor indeks kad tidak kelihatan** pada foto → ditukar kepada pil gelap legap.
+3. **Harga tidak sejajar** antara kad → `.card__body { flex:1 }` + `.card__foot { margin-top:auto }` + `line-clamp:3`.
+4. **Tangan kelihatan dalam kad 03** → krop semula (fokus 0.28, tetingkap 60%).
+5. **Swatch plum hilang pada panel gelap** → cincin luar 1.5 px.
+6. **Label "Anggaran contoh" terlipat dua baris** → `white-space: nowrap`, letter-spacing dikurangkan.
+7. **Tag "Data contoh" separa telus** → latar legap 94%.
+
+### Belum dibuat / batasan
+
+- Halaman `customer/` lain (login, katalog penuh, studio berfungsi) belum ada.
+- Panel studio ialah **lukisan statik** — tiada slider, tiada pemilihan sebenar.
+- Tiada sambungan API; tiada pengesahan Supabase; tiada workflow n8n.
+- Foto ialah stok, bukan produk florist — perlu diganti sebelum produksi.
+- Deploy Vercel & push GitHub: belum (menunggu kelulusan).
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |

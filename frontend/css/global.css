@@ -26,10 +26,10 @@
 
   /* teks & garisan */
   --text: var(--plum);
-  --text-soft: rgba(64, 56, 76, 0.72);
-  --text-faint: rgba(64, 56, 76, 0.5);
-  --hairline: rgba(64, 56, 76, 0.14);
-  --hairline-soft: rgba(64, 56, 76, 0.07);
+  --text-soft: rgba(64, 56, 76, 0.80);
+  --text-faint: rgba(64, 56, 76, 0.60);
+  --hairline: rgba(64, 56, 76, 0.16);
+  --hairline-soft: rgba(64, 56, 76, 0.09);
   --on-dark: #fdf6ea;
   --on-dark-soft: rgba(253, 246, 234, 0.66);
 
@@ -52,9 +52,9 @@
   --space-xs: 0.6rem;
   --space-s: 1rem;
   --space-m: 1.6rem;
-  --space-l: 2.6rem;
-  --space-xl: 4rem;
-  --space-2xl: clamp(4.5rem, 8vw, 8.5rem);
+  --space-l: 2.2rem;
+  --space-xl: 3.2rem;
+  --space-2xl: clamp(3rem, 5.6vw, 6rem);
 
   /* bentuk */
   --radius-s: 6px;
@@ -142,14 +142,15 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.55;
+  opacity: 0.8;
   background-image: radial-gradient(
-      circle at 18% 12%,
-      rgba(205, 180, 219, 0.28),
-      transparent 42%
+      circle at 16% 10%,
+      rgba(205, 180, 219, 0.42),
+      transparent 44%
     ),
-    radial-gradient(circle at 88% 78%, rgba(184, 216, 186, 0.3), transparent 46%),
-    radial-gradient(circle at 62% 4%, rgba(245, 205, 213, 0.24), transparent 38%);
+    radial-gradient(circle at 90% 74%, rgba(184, 216, 186, 0.46), transparent 46%),
+    radial-gradient(circle at 58% 2%, rgba(245, 205, 213, 0.34), transparent 40%),
+    radial-gradient(circle at 6% 88%, rgba(184, 216, 186, 0.30), transparent 38%);
 }
 
 /* ---------- Typography ---------- */

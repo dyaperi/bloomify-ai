@@ -74,7 +74,8 @@ Struktur folder mengikut `references/frontend-design.md`.
 
 ## Prinsip keselamatan (ringkas)
 
-- Tiada secret dalam `config.js` atau mana-mana aset statik — frontend hanya guna Supabase **publishable key**.
+- Tiada secret dalam `config.js` atau mana-mana aset statik — frontend hanya guna Supabase **publishable key**
+- Imej katalog ialah **stok berlesen (imej konsep)**, bukan produk florist sebenar — kredit di `docs/image-credits.md`.
 - `.env` dan fail credential **tidak** masuk Git (lihat `.gitignore`).
 - Data sintetik sahaja sehingga kebenaran memproses data pelanggan sebenar disahkan.
 - Wang disimpan sebagai **integer sen**; tarikh ISO 8601; zon waktu `Asia/Kuala_Lumpur`.
