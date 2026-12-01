@@ -87,7 +87,8 @@ logs/
 *.log
 dist/
 build/
-.netlify/
+.vercel/
+.vercelignore
 
 # --- Backup ---
 *.bak

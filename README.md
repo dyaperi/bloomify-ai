@@ -5,33 +5,70 @@
 
 Sistem reka bentuk bouquet berkuasa AI dan pengurusan pesanan untuk perniagaan bouquet custom satu-florist (small/home-based).
 
-> **Status projek:** Project initialisation sahaja. Tiada workflow, Data Table, backend atau frontend dibina lagi.
+> **Status projek:** Project initialisation selesai. Tiada workflow, Data Table, backend atau frontend code dibina lagi.
 > Rujukan keperluan utama: Hermes skill `bloomify-ai` (`references/solution-blueprint.md`).
 
 ---
 
-## Struktur projek
+## Toolchain (diluluskan)
+
+| Peranan | Alat |
+|---|---|
+| Development agent | Hermes |
+| Code editor | Visual Studio Code |
+| Local testing | VS Code Live Server |
+| Version control | Git |
+| Source repository | GitHub — **private**, satu repository |
+| Frontend hosting | **Vercel** *(menggantikan Netlify)* |
+| Backend | Existing n8n instance (`https://n8n.demoappchat.com`) |
+| Authentication & storage | Supabase |
+
+---
+
+## Struktur repository
 
 ```
 bloomify-ai/
-├── customer/          Halaman HTML pelanggan (multi-page)
-├── seller/            login.html, dashboard.html (seller)
-├── css/               global.css, customer.css, seller.css, responsive.css
-├── js/                config.js, api.js, auth.js, customise.js, design.js,
-│                      orders.js, payment.js, tracking.js, seller.js, notifications.js
-├── assets/
-│   ├── images/
-│   ├── icons/
-│   └── logo/
+├── frontend/               ← Vercel Root Directory — SATU-SATUNYA laluan yang di-deploy
+│   ├── customer/           Halaman HTML pelanggan
+│   ├── seller/             login.html, dashboard.html
+│   ├── css/                global.css, customer.css, seller.css, responsive.css
+│   ├── js/                 config.js, api.js, auth.js, customise.js, design.js,
+│   │                       orders.js, payment.js, tracking.js, seller.js, notifications.js
+│   └── assets/             images/, icons/, logo/
 ├── n8n/
-│   ├── workflows/     Export workflow (TANPA secret)
-│   └── data-tables/   Skema & definisi Data Table
-├── docs/              implementation-log.md & dokumen projek
+│   ├── workflows/          Export JSON workflow (TANPA secret)
+│   └── data-tables/        Skema Data Table
+├── docs/                   Dokumentasi dalaman + implementation log
+├── .env.example
 ├── .gitignore
 └── README.md
 ```
 
-Folder ini dicipta berdasarkan `references/frontend-design.md`.
+### Sempadan deploy — penting
+
+Vercel **mesti** dikonfigurasi dengan **Root Directory = `frontend/`**.
+
+Sebabnya: `docs/`, `n8n/workflows/` dan `n8n/data-tables/` mengandungi dokumentasi dalaman, export workflow dan skema — kesemuanya tidak boleh dicapai secara awam. Jika Vercel diserve dari root repository, semua fail itu menjadi URL awam.
+
+Peraturan yang mesti dipatuhi:
+- Jangan letak dokumentasi, export, skema, `.env` atau nota dalaman di dalam `frontend/`
+- Jangan konfigurasi Vercel untuk serve repository root
+- Tiada framework preset — ini static site (preset **Other**, tiada build command, output = root `frontend/`)
+
+### Local testing
+
+Buka `frontend/` (bukan root repo) dengan **VS Code Live Server**, supaya relative path sama seperti production.
+
+---
+
+## Satu repository untuk semua
+
+Repository ini menyimpan **kesemuanya**: source code frontend, export JSON workflow n8n (selepas disanitasi), skema Data Table, dokumentasi dan implementation log.
+
+**Sanitasi sebelum commit:** export workflow hanya boleh di-commit selepas credential ID/nama, webhook ID, token dan data ujian peribadi dibuang. Export menyimpan struktur node dan connection — bukan nilai secret.
+
+Struktur folder mengikut `references/frontend-design.md`.
 
 ---
 
@@ -52,12 +89,16 @@ Rujuk `references/security-rules.md` dalam skill untuk senarai penuh.
 | Fasa | Skop | Status |
 |---|---|---|
 | 1 | Read-only audit | ✅ Selesai |
-| 2 | Data/auth foundation | ⏸ Belum mula — menunggu Supabase |
-| 3 | Catalogue/pricing/design | ⏸ Belum mula — menunggu Gemini |
+| 1.5 | Project initialisation | ✅ Selesai |
+| — | Konfigurasi Google Gemini API & Supabase | ⏸ Menunggu pengguna |
+| 2 | Data/auth foundation (real Supabase Auth — tiada mock) | ⏸ Belum mula |
+| 3 | Catalogue/pricing/design | ⏸ Belum mula |
 | 4 | Orders/quotes | ⏸ Belum mula |
 | 5 | Payments/fulfilment | ⏸ Belum mula |
 | 6 | Frontend | ⏸ Belum mula |
 | 7 | Notifications/settings | ⏸ Belum mula |
-| 8 | E2E/security test & deploy | ⏸ Belum mula |
+| 8 | E2E/security test, GitHub repo & Vercel deploy | ⏸ Belum mula |
+
+**Nota:** tiada mock authentication. `WF01 Authentication Validation` hanya dibina selepas Supabase Authentication sebenar dikonfigurasikan.
 
 Butiran penuh: `docs/implementation-log.md`.

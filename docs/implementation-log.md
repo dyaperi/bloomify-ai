@@ -192,6 +192,85 @@ Hermes berada dalam mod sedia (standby). Tiada kerja pembangunan dijalankan.
 
 ---
 
+## Entri 005 — Kemas kini keperluan: toolchain & hosting (Vercel)
+
+- **Tarikh:** 1 Disember 2026
+- **Mod:** Kemas kini dokumentasi & restruktur folder tempatan. Tiada resource n8n disentuh.
+- **Kelulusan:** Diberikan oleh pengguna (arahan kemas kini keperluan).
+
+### Keputusan yang direkod
+
+| Perkara | Sebelum | Selepas |
+|---|---|---|
+| Frontend hosting | Netlify | **Vercel** |
+| Penempatan fail deployable | root repo | **`frontend/`** (Vercel Root Directory) |
+| Repository | GitHub private | GitHub private — **satu repo untuk semua** |
+| Toolchain | tidak dinyatakan | Hermes + VS Code + Live Server + Git |
+
+**Toolchain penuh yang diluluskan:** Hermes (development agent), Visual Studio Code (editor), VS Code Live
+Server (local testing), Git (version control), GitHub private (satu repository), Vercel (frontend hosting),
+existing n8n instance (backend), Supabase (authentication & storage).
+
+### Satu repository untuk semua
+
+Repository menyimpan: source code frontend, export JSON workflow n8n (selepas disanitasi), skema Data
+Table, dan dokumentasi. Tiada repo kedua.
+
+### Sempadan deploy
+
+`frontend/` ialah Vercel Root Directory — satu-satunya laluan yang di-deploy. `docs/`, `n8n/workflows/`
+dan `n8n/data-tables/` kekal di luar dan tidak boleh dicapai secara awam.
+
+### Fail skill dikemas kini
+
+| Fail | Perubahan |
+|---|---|
+| `SKILL.md` | Bahagian baharu **Confirmed toolchain and hosting**; gate map `GitHub + Netlify` → `GitHub + Vercel` |
+| `references/technical-architecture.md` | Netlify → Vercel; jadual toolchain; **repository layout**; **deploy boundary rule**; **sanitisation rule** |
+| `references/frontend-design.md` | Struktur folder ditulis semula dengan `frontend/`; boundary rule; local testing Live Server |
+| `references/development-roadmap.md` | Langkah 1 & 8: Vercel, satu repo, semakan akses awam |
+| `references/solution-blueprint.md` | Bahagian **Confirmed delivery stack** ditambah (tanpa ubah skop produk) |
+
+### Restruktur folder tempatan
+
+```
+sebelum:  css/ js/ customer/ seller/ assets/        (di root repo)
+selepas:  frontend/css/ js/ customer/ seller/ assets/
+```
+
+Dijalankan dengan `git mv` supaya sejarah Git dikekalkan. `docs/`, `n8n/`, `README.md`, `.gitignore`
+dan `.env.example` kekal di root.
+
+### Fail dikemas kini di peringkat projek
+
+| Fail | Perubahan |
+|---|---|
+| `README.md` | Jadual toolchain; struktur `frontend/`; sempadan deploy; peraturan sanitasi export |
+| `.gitignore` | `.netlify/` → `.vercel/`, tambah `.vercelignore` |
+| `.env.example` | `NETLIFY_*` dibuang; `VERCEL_AUTH_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `GITHUB_REPO_URL` ditambah (nama sahaja, nilai kosong) |
+
+### Dikekalkan tanpa perubahan
+
+- Semua keperluan bisnes dan fitur MVP dalam `solution-blueprint.md` — **tiada skop dibuang**
+- Folder n8n `Bloomify AI` (`poXAWVawHdQqPtK3`)
+- 10 workflow workshop dan folder `Bahagian II` (`dU9RCaKDKng4kM36`)
+- 2 Data Table workshop dan credential DeepSeek
+- Keputusan: tiada mock authentication; `WF01` selepas Supabase Auth sebenar
+
+### Ujian
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| CFG-01 | Netlify bukan lagi keperluan aktif | PASS — baki sebutan hanya rekod sejarah (Entri 001–002) dan nota "menggantikan Netlify" |
+| CFG-02 | Semua fail deployable dalam `frontend/` | PASS — 5 direktori dipindah, root repo bersih |
+| CFG-03 | `docs/`, `n8n/` kekal di luar `frontend/` | PASS |
+| CFG-04 | Sejarah Git fail dipindah dikekalkan | PASS — 7 `R` (rename) dalam `git status`, guna `git mv` |
+| CFG-05 | Tiada secret dalam fail dikemas kini | PASS — `.env.example` nilai kosong |
+| CFG-06 | Skop MVP tidak berubah | PASS — blueprint hanya ditambah bahagian stack |
+| CFG-07 | Skill `bloomify-ai` tidak memerlukan Netlify lagi | PASS — 0 rujukan Netlify sebagai keperluan |
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |
@@ -213,4 +292,7 @@ Hermes berada dalam mod sedia (standby). Tiada kerja pembangunan dijalankan.
 | Vision model | Belum dipilih | Tiada AI receipt extraction |
 | WhatsApp Cloud API | Tiada | Tiada notifikasi WhatsApp |
 | GitHub remote + `gh` CLI | Tiada | Tiada backup/kolaborasi remote |
-| Netlify + CLI | Tiada | Tiada deployment frontend |
+| Vercel + CLI | Tiada | Tiada deployment frontend |
+
+> **Nota:** tabel ini dikemas kini pada Entri 005 (Netlify → Vercel). Rekod sejarah dalam Entri 001–004
+> dikekalkan seperti asal — ia mencerminkan keadaan pada tarikh audit tersebut.
