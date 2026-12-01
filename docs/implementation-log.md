@@ -81,7 +81,14 @@ Boleh mula Fasa 2 sebahagiannya; Fasa 3–5 tersekat sehingga Gemini & Supabase 
 
 - Log menunjukkan `n8n-official: revived — session healthy again after parking (parked → connected)` pada 09:11:29.
 - Satu probe read-only (`search_folders`, query "Bloomify") → berjaya, `count: 0`.
-- **Tiada HTTP 429** sepanjang operasi initialisation. Tiada retry agresif dilakukan.
+- **Operasi tulis n8n (create_folder) berjaya** pada 09:13 dan disahkan melalui read-back pada 09:13.
+- **Sambungan gagal semula pada 09:14:27** semasa verifikasi akhir: 3 read call (`search_workflows`,
+  `search_data_tables`, `list_workflow_tags`) pulang `MCPError: Server returned an error response`,
+  diikuti `keepalive failed (connected → degraded)` pada 09:14:29.
+- Kiraan `HTTP 429` dalam log meningkat daripada 214 kepada **438** sepanjang tempoh ini — konsisten
+  dengan rate limiting berulang pada endpoint `/mcp-server/http`.
+- **Tiada retry** dilakukan selepas kegagalan itu, mengikut arahan pengguna. Verifikasi akhir melalui MCP
+  **tidak dapat diselesaikan**.
 
 ### Resource n8n dicipta
 
@@ -121,8 +128,8 @@ Direkod dalam entri 003 di bawah.
 | INIT-02 | Folder dicipta di top-level dalam personal project | PASS — `parentFolderId: null` |
 | INIT-03 | Tiada folder duplikat selepas penciptaan | PASS — 2 folder sahaja, nama unik |
 | INIT-04 | Folder `Bahagian II` tidak berubah | PASS — masih `dU9RCaKDKng4kM36`, nama & path sama |
-| INIT-05 | Tiada workflow dicipta / diaktifkan | PASS — masih 10 workflow, semua `active: false` |
-| INIT-06 | Tiada Data Table dicipta | PASS — masih 2 table |
+| INIT-05 | Tiada workflow dicipta / diaktifkan | **SEBAHAGIAN** — snapshot 08:55: 10 workflow, semua `active: false`. Hanya 1 operasi tulis (create_folder) dijalankan. Verifikasi akhir gagal (MCP error). |
+| INIT-06 | Tiada Data Table dicipta | **SEBAHAGIAN** — snapshot 08:55: 2 table. Tiada operasi tulis Data Table dijalankan. Verifikasi akhir gagal (MCP error). |
 | INIT-07 | `.gitignore` melindungi `.env` dan fail credential | PASS — disahkan melalui `git check-ignore` |
 | INIT-08 | Tiada secret dalam fail yang dicipta | PASS — tiada nilai, hanya nama kunci dalam `.env.example` |
 
