@@ -18,7 +18,12 @@
       "position": [
         0,
         0
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Bloomify Webhook Secret"
+        }
+      }
     },
     {
       "parameters": {

@@ -1,9 +1,7 @@
 /* ============================================================
    Bloomify AI — page-seller-login.js
-   Log masuk penjual sebenar: Supabase Auth + peranan + MFA TOTP.
-
-   Nota: semakan peranan di sini adalah UX. Kebenaran sebenar
-   mesti disahkan server-side (n8n WF01/RLS), bukan di pelayar.
+   Log masuk penjual: Supabase Auth + peranan + MFA TOTP.
+   Termasuk pendaftaran pengesah (enrollment) jika belum ada.
    ============================================================ */
 (function () {
   "use strict";
@@ -14,7 +12,13 @@
   var notice = document.getElementById("sellerNotice");
   var text = document.getElementById("sellerNoticeText");
   var totpField = document.getElementById("totpField");
+  var enrollPanel = document.getElementById("mfaEnroll");
+  var qrBox = document.getElementById("mfaQr");
+  var secretEl = document.getElementById("mfaSecret");
+  var enrollCode = document.getElementById("enrollCode");
+  var enrollBtn = document.getElementById("enrollConfirm");
   var submitting = false;
+  var pendingFactorId = null;
 
   function say(msg, tone) {
     if (!notice || !text) return;
@@ -53,8 +57,56 @@
   function waitAuth() {
     return new Promise(function (res) {
       if (window.BloomifyAuth) return res(window.BloomifyAuth);
-      window.addEventListener("bloomify:auth-ready", function () { res(window.BloomifyAuth); }, { once: true });
+      window.addEventListener("bloomify:auth-ready", function () {
+        res(window.BloomifyAuth || null);
+      }, { once: true });
       setTimeout(function () { res(window.BloomifyAuth || null); }, 5000);
+    });
+  }
+
+  function goDashboard() { location.replace("/seller/dashboard.html"); }
+
+  /* Tunjuk panel pendaftaran hanya jika tiada faktor disahkan */
+  function offerEnrollment(auth) {
+    auth.listVerifiedTotp().then(function (list) {
+      if (list && list.length) { enrollPanel.hidden = true; return; }
+      enrollPanel.hidden = false;
+    });
+  }
+
+  function startEnrollment(auth) {
+    enrollBtn.disabled = true;
+    UI.setBusy(enrollBtn, true, "Menjana…");
+
+    /* Bersihkan faktor separuh siap sebelum mendaftar semula */
+    auth.listMfaFactors().then(function (res) {
+      var stale = (res && res.factors && (res.factors.totp || []))
+        .filter(function (f) { return f.status !== "verified"; });
+      return Promise.all(stale.map(function (f) { return auth.unenrollMfa(f.id); }));
+    }).then(function () {
+      return auth.enrollTotp();
+    }).then(function (res) {
+      UI.setBusy(enrollBtn, false);
+      enrollBtn.disabled = false;
+      if (!res.ok) {
+        say("Pendaftaran MFA gagal: " + (res.error || "ralat tidak diketahui"), "danger");
+        return;
+      }
+      pendingFactorId = res.factorId;
+      qrBox.innerHTML = "";
+      var img = document.createElement("img");
+      img.src = res.qr;
+      img.alt = "Kod QR untuk pengesah MFA";
+      img.width = 180;
+      img.height = 180;
+      qrBox.appendChild(img);
+      secretEl.textContent = res.secret;
+      enrollCode.focus();
+      say("Imbas kod QR, kemudian masukkan kod 6 digit untuk mengaktifkan MFA.");
+    }).catch(function () {
+      UI.setBusy(enrollBtn, false);
+      enrollBtn.disabled = false;
+      say("Ralat rangkaian semasa mendaftar MFA.", "danger");
     });
   }
 
@@ -64,10 +116,49 @@
       return;
     }
 
+    var reason = new URLSearchParams(location.search).get("reason");
+
     /* Jika sudah ada sesi penjual yang sah, terus masuk */
     auth.requireSeller().then(function (r) {
-      if (r.ok) location.replace("/seller/dashboard.html");
-      else if (r.reason === "mfa_required") totpField.hidden = false;
+      if (r.ok) { goDashboard(); return; }
+      if (r.reason === "mfa_required") {
+        totpField.hidden = false;
+        offerEnrollment(auth);
+        if (reason === "mfa_required") {
+          say("Sesi anda belum mencapai MFA. Masukkan kod 6 digit atau daftar pengesah.");
+        }
+      }
+    });
+
+    enrollBtn.addEventListener("click", function () {
+      if (!pendingFactorId) { startEnrollment(auth); return; }
+
+      var code = (enrollCode.value || "").trim();
+      var err = enrollCode.closest(".field").querySelector(".field__error");
+      if (!/^[0-9]{6}$/.test(code)) {
+        err.textContent = "Masukkan 6 digit.";
+        err.hidden = false;
+        enrollCode.focus();
+        return;
+      }
+      err.hidden = true;
+
+      UI.setBusy(enrollBtn, true, "Mengesahkan…");
+      auth.verifyMfa(code, pendingFactorId).then(function (m) {
+        if (!m.ok) {
+          UI.setBusy(enrollBtn, false);
+          say("Kod tidak sah. Pastikan jam peranti anda tepat, kemudian cuba lagi.", "danger");
+          return;
+        }
+        return auth.requireSeller().then(function (r2) {
+          UI.setBusy(enrollBtn, false);
+          if (r2.ok) { goDashboard(); return; }
+          say("MFA lulus tetapi sesi belum aal2. Cuba log masuk semula.", "danger");
+        });
+      }).catch(function () {
+        UI.setBusy(enrollBtn, false);
+        say("Ralat rangkaian semasa mengesahkan MFA.", "danger");
+      });
     });
 
     form.addEventListener("submit", function (e) {
@@ -105,7 +196,7 @@
           return;
         }
         return auth.requireSeller().then(function (r) {
-          if (r.ok) { location.replace("/seller/dashboard.html"); return; }
+          if (r.ok) { goDashboard(); return; }
 
           if (r.reason === "not_seller") {
             auth.signOut();
@@ -115,10 +206,12 @@
           }
 
           if (r.reason === "mfa_required") {
+            totpField.hidden = false;
+            offerEnrollment(auth);
+
             if (!totp.value) {
-              totpField.hidden = false;
               UI.setBusy(btn, false); submitting = false;
-              say("Masukkan kod 6 digit daripada aplikasi pengesah anda.");
+              say("Kata laluan betul. Masukkan kod 6 digit, atau daftar pengesah jika belum ada.");
               totp.focus();
               return;
             }
@@ -126,13 +219,13 @@
               if (!m.ok) {
                 UI.setBusy(btn, false); submitting = false;
                 say(m.reason === "no_factor"
-                  ? "Akaun ini belum mendaftar MFA. Daftarkan TOTP dahulu di Supabase."
+                  ? "Akaun ini belum mendaftar MFA. Klik ‘Sahkan & aktifkan’ di bawah untuk mendaftar."
                   : "Kod MFA tidak sah. Cuba lagi.");
                 return;
               }
               return auth.requireSeller().then(function (r2) {
                 UI.setBusy(btn, false); submitting = false;
-                if (r2.ok) location.replace("/seller/dashboard.html");
+                if (r2.ok) goDashboard();
                 else say("MFA lulus tetapi sesi tidak mencapai AAL2. Cuba semula.", "danger");
               });
             });

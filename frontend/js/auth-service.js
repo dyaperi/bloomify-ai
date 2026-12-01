@@ -128,12 +128,16 @@ async function signInAnonymously() {
 }
 
 /* ---------- MFA TOTP ---------- */
-async function verifyMfa(code) {
+async function verifyMfa(code, factorId) {
   if (!client) return notConfigured();
   const list = await client.auth.mfa.listFactors();
   if (list.error) return { ok: false, reason: "list_failed", error: list.error.message };
   const factors = list.data.all || [];
-  const factor = factors.find(f => f.factor_type === "totp" && f.status === "verified") || factors[0];
+
+  /* Keutamaan: faktor yang diminta -> faktor disahkan -> faktor pertama */
+  const factor = (factorId && factors.find(f => f.id === factorId))
+    || factors.find(f => f.factor_type === "totp" && f.status === "verified")
+    || factors[0];
   if (!factor) return { ok: false, reason: "no_factor", error: "Tiada faktor MFA berdaftar." };
 
   const { data, error } = await client.auth.mfa.challengeAndVerify({
@@ -141,7 +145,20 @@ async function verifyMfa(code) {
     code: String(code).trim()
   });
   if (error) return { ok: false, reason: "mfa_failed", code: error.code || null, error: error.message };
-  return { ok: true, session: data.session || null };
+  return { ok: true, session: data.session || null, factorId: factor.id };
+}
+
+async function unenrollMfa(factorId) {
+  if (!client || !factorId) return { ok: false, reason: "no_factor" };
+  const { error } = await client.auth.mfa.unenroll({ factorId });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+async function listVerifiedTotp() {
+  if (!client) return [];
+  const { data, error } = await client.auth.mfa.listFactors();
+  if (error) return [];
+  return (data.totp || []).filter(f => f.status === "verified");
 }
 
 async function enrollTotp() {
@@ -149,6 +166,45 @@ async function enrollTotp() {
   const { data, error } = await client.auth.mfa.enroll({ factorType: "totp" });
   if (error) return { ok: false, error: error.message };
   return { ok: true, factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+}
+
+/* ---------- Profil (jadual public.profiles) ---------- */
+async function getProfile() {
+  if (!client) return notConfigured();
+  const { data: { user } } = await client.auth.getUser();
+  if (!user) return { ok: false, reason: "no_session" };
+
+  const { data, error } = await client
+    .from("profiles")
+    .select("full_name, phone, whatsapp_consent, updated_at")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) return { ok: false, reason: "query_error", code: error.code, error: error.message };
+  return { ok: true, user, profile: data || null };
+}
+
+async function updateProfile(patch) {
+  if (!client) return notConfigured();
+  const { data: { user } } = await client.auth.getUser();
+  if (!user) return { ok: false, reason: "no_session" };
+
+  /* Hanya lajur yang dibenarkan oleh geran SQL v3 */
+  const allowed = {};
+  if (typeof patch.full_name === "string") allowed.full_name = patch.full_name.trim() || null;
+  if (typeof patch.phone === "string") allowed.phone = patch.phone.trim() || null;
+  if (typeof patch.whatsapp_consent === "boolean") allowed.whatsapp_consent = patch.whatsapp_consent;
+  if (!Object.keys(allowed).length) return { ok: false, reason: "nothing_to_update" };
+
+  const { data, error } = await client
+    .from("profiles")
+    .update(allowed)
+    .eq("id", user.id)
+    .select("full_name, phone, whatsapp_consent, updated_at")
+    .maybeSingle();
+
+  if (error) return { ok: false, reason: "update_error", code: error.code, error: error.message };
+  return { ok: true, profile: data };
 }
 
 /* ---------- Provider tersedia (cache) ---------- */
@@ -217,7 +273,7 @@ const api = {
   signUp, signIn, signOut,
   requestPasswordReset, updatePassword,
   signInWithGoogle, signInAnonymously,
-  roleOf, assuranceOf, requireSeller, listMfaFactors, providers, verifyMfa, enrollTotp
+  roleOf, assuranceOf, requireSeller, listMfaFactors, providers, verifyMfa, enrollTotp, unenrollMfa, listVerifiedTotp, getProfile, updateProfile
 };
 
 window.BloomifyAuth = api;
@@ -227,5 +283,5 @@ export default api;
 export {
   configured, getSession, getUser, onChange, signUp, signIn, signOut,
   requestPasswordReset, updatePassword, signInWithGoogle, signInAnonymously,
-  roleOf, assuranceOf, requireSeller, listMfaFactors, providers, verifyMfa, enrollTotp
+  roleOf, assuranceOf, requireSeller, listMfaFactors, providers, verifyMfa, enrollTotp, unenrollMfa, listVerifiedTotp, getProfile, updateProfile
 };

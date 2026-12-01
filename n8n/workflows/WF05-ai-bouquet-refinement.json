@@ -18,7 +18,12 @@
       "position": [
         0,
         0
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Bloomify Webhook Secret"
+        }
+      }
     },
     {
       "parameters": {
@@ -118,7 +123,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash-image:generateContent",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent",
         "options": {
           "timeout": 20000,
           "response": {
@@ -129,7 +134,9 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ contents: [ { parts: [ { text: $json.instruction }, { inlineData: { mimeType: \"image/png\", data: $json.original_base64 } } ] } ] }) }}"
+        "jsonBody": "={{ JSON.stringify({ contents: [ { parts: [ { text: $json.instruction }, { inlineData: { mimeType: \"image/png\", data: $json.original_base64 } } ] } ] }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "1fe8293a-fe67-4edd-9475-328e0e15b0c0",
       "name": "Gemini — Edit Image",
@@ -139,7 +146,12 @@
         1100,
         0
       ],
-      "notes": "Menghantar BYTES imej asal — bukan prompt baharu."
+      "notes": "Menghantar BYTES imej asal — bukan prompt baharu.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Gemini — Bloomify AI"
+        }
+      }
     },
     {
       "parameters": {

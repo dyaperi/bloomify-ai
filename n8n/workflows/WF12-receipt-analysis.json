@@ -18,7 +18,12 @@
       "position": [
         0,
         0
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Bloomify Webhook Secret"
+        }
+      }
     },
     {
       "parameters": {
@@ -104,7 +109,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
         "options": {
           "timeout": 20000,
           "response": {
@@ -115,7 +120,9 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ contents: [ { parts: [ { text: \"Ekstrak jumlah, rujukan, tarikh dan bank daripada resit ini. Pulangkan JSON sahaja. Jangan mengesahkan pembayaran.\" }, { inlineData: { mimeType: $json.mime, data: $json.file_base64 } } ] } ], generationConfig: { responseMimeType: \"application/json\" } }) }}"
+        "jsonBody": "={{ JSON.stringify({ contents: [ { parts: [ { text: \"Ekstrak jumlah, rujukan, tarikh dan bank daripada resit ini. Pulangkan JSON sahaja. Jangan mengesahkan pembayaran.\" }, { inlineData: { mimeType: $json.mime, data: $json.file_base64 } } ] } ], generationConfig: { responseMimeType: \"application/json\" } }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "c27523b0-ecdd-4d51-8fbd-d02863df1136",
       "name": "Gemini — Extract Fields",
@@ -125,7 +132,12 @@
         880,
         0
       ],
-      "notes": "Ekstrak sahaja. Hasil AI BUKAN pengesahan bayaran."
+      "notes": "Ekstrak sahaja. Hasil AI BUKAN pengesahan bayaran.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Gemini — Bloomify AI"
+        }
+      }
     },
     {
       "parameters": {

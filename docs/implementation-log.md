@@ -976,6 +976,85 @@ tiada mock · tiada kata laluan dalam repo.
 
 ---
 
+
+## Entri 015 — Ujian Auth Sebenar + Pembetulan Integrasi n8n
+
+- **Tarikh:** 1 Disember 2026
+- **Akaun:** 2 akaun demo disahkan wujud oleh pemilik (Auto Confirm).
+- **Panggilan AI berbayar:** 0. **Push/deploy:** tiada.
+
+### Ujian Supabase (bukti langsung)
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| A-01 | Log masuk pelanggan | PASS — `email_confirmed: true`, aal1, refresh token ada |
+| A-02 | Log masuk penjual | PASS — `app_metadata.role: seller`, aal1 |
+| A-03 | RLS profil: baca | PASS — hanya baris sendiri |
+| A-04 | Kemas kini `full_name` sendiri | PASS — HTTP 200 |
+| A-05 | Ubah `id` sendiri | PASS (ditolak) — 403 geran lajur |
+| A-06 | INSERT profil | PASS (ditolak) — 403 |
+| A-07 | `is_seller()` sebagai pelanggan | PASS — `false` |
+| A-08 | `is_seller()` penjual aal1 | PASS — `false` |
+| A-09 | `is_seller()` penjual aal2 | PASS — `true` |
+| A-10 | Muat naik ke folder sendiri | PASS — 200 |
+| A-11 | Muat naik ke folder pengguna lain | PASS (ditolak) — RLS |
+| A-12 | MIME tidak dibenarkan | PASS (ditolak) — 415 |
+| A-13 | Fail 6 MB | PASS (ditolak) — 413 |
+| A-14 | Signed URL sendiri | PASS — 200, GET 200 |
+| A-15 | Signed URL fail pengguna lain | PASS (ditolak) — 404 |
+| A-16 | Padam resit | PASS (ditolak) — polisi restrictive |
+| A-17 | Kemas kini resit | PASS (ditolak) — polisi restrictive |
+| A-18 | Penjual aal1 baca resit pelanggan | PASS (ditolak) |
+| A-19 | Penjual **aal2** baca resit pelanggan | PASS — signed URL diperoleh |
+| A-20 | Refresh token | PASS |
+| A-21 | Log keluar (204) | PASS |
+| A-22 | Refresh selepas log keluar | PASS (ditolak) — `refresh_token_not_found` |
+| A-23 | Sesi kekal selepas muat semula | PASS |
+| A-24 | Log keluar → localStorage dipadam → guard redirect | PASS |
+| A-25 | Dashboard penjual aal1 | PASS — `?reason=mfa_required` |
+
+### Pepijat dibaiki
+
+| # | Pepijat | Pembetulan |
+|---|---|---|
+| B-01 | Halaman profil masih stub: medan kosong walaupun sesi sah | `getProfile()`/`updateProfile()` dalam auth-service; `page-profile.js` ditulis semula — muat, papar, simpan sebenar (diuji: telefon kekal selepas muat semula) |
+| B-02 | **Penjual tidak boleh melengkapkan MFA** — tiada UI pendaftaran | Panel pendaftaran TOTP dalam `seller/login.html` + logik enroll/verify; `verifyMfa(code, factorId)`, `unenrollMfa()`, `listVerifiedTotp()` |
+| B-03 | `name` profil null untuk akaun dicipta manual | `page-profile.js` guna `user_metadata.full_name` sebagai nilai awal |
+
+Faktor MFA ujian telah **dinyahdaftar** selepas ujian supaya pemilik boleh mendaftar
+pengesah sendiri.
+
+### Pembetulan n8n (tanpa MCP)
+
+Semakan struktur 16 workflow: **0 isu** (tiada nod berganda, semua sambungan sah).
+Kemudian ditemui 3 pepijat integrasi sebenar dan dibaiki:
+
+| # | Pepijat | Kesan jika tidak dibaiki | Pembetulan |
+|---|---|---|---|
+| N-01 | 20 nod tiada credential (15 webhook, 5 HTTP) | Semua webhook tolak; Gemini/DeepSeek 401 | `credentials.httpHeaderAuth` mengikut nama + `authentication: genericCredentialType` |
+| N-02 | WF01 guna `$env.SUPABASE_URL` | n8n terurus tiada `$env` → URL kosong | URL tetap + `Authorization: Bearer {{ $json.access_token }}` dinamik |
+| N-03 | Endpoint Gemini `/v1/models/` | 404 — penjanaan imej hanya `v1beta` | `/v1beta/models/` pada 3 nod |
+
+24 perubahan pada 16 fail. JSON masih sah, placeholder utuh (7 jenis, 26 rujukan).
+
+### Jurang ditemui (belum dibaiki)
+
+11 daripada 17 Data Table tiada penulis dalam workflow: `designs`, `design_jobs`,
+`design_revisions`, `saved_designs`, `order_items`, `order_status_history`,
+`deliveries`, `time_slots`, `materials`, `business_settings`, `guest_sessions`.
+
+Kesan: WF04/WF05 menyimpan imej ke Storage tanpa rekod; `Bloomify_orders` tiada baris
+item. Tidak ditambah secara buta kerana ekspresi nod tidak boleh diuji tanpa MCP.
+
+### Fail baharu/diubah
+
+`frontend/js/page-profile.js`, `frontend/js/auth-service.js`,
+`frontend/js/page-seller-login.js`, `frontend/seller/login.html`,
+16 × `n8n/workflows/*.json`, `n8n/DATA-TABLES.md`,
+`docs/n8n-import-guide.md`, log ini.
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |

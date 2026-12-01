@@ -48,6 +48,29 @@ Baki 10 jadual boleh dicipta kemudian tanpa menyekat ujian awal.
 
 ---
 
+## 2b. Senarai jadual terperinci
+
+Lihat **`n8n/DATA-TABLES.md`** — susunan cipta, 100 lajur dengan jenis, pemetaan
+placeholder, workflow yang menggunakan setiap jadual, dan 11 jadual yang belum ada
+penulis.
+
+### Credential sudah terikat dalam JSON
+
+Selepas pembetulan, setiap nod yang perlu sudah merujuk credential **mengikut nama**:
+
+| Nama credential | Jenis | Nod |
+|---|---|---|
+| `Bloomify Webhook Secret` | HTTP Header Auth | 15 webhook |
+| `Supabase — Bloomify AI` | HTTP Header Auth (`apikey`) | WF01 |
+| `Gemini — Bloomify AI` | HTTP Header Auth (`x-goog-api-key`) | WF04, WF05, WF12 |
+| `DeepSeek — Bloomify AI` | HTTP Header Auth (`Authorization`) | WF04 |
+
+n8n memadankan credential mengikut **ID**, bukan nama. Selepas import, buka setiap nod
+dan pilih credential yang sepadan — nod akan bertanda merah sehingga anda berbuat
+demikian. Ini dijangka.
+
+---
+
 ## 3. Ganti placeholder
 
 Setiap fail workflow mengandungi token berikut. Ganti dengan nilai sebenar sebelum import.

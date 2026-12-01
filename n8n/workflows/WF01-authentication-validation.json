@@ -31,7 +31,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.SUPABASE_URL }}/auth/v1/user",
+        "url": "https://zjhxktwhlrbvcgmbxfff.supabase.co/auth/v1/user",
         "options": {
           "timeout": 20000,
           "response": {
@@ -39,7 +39,22 @@
               "neverError": false
             }
           }
-        }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "89f23a65-8001-4fed-a786-217f8f77e6f0",
       "name": "Verify With Supabase",
@@ -49,7 +64,12 @@
         440,
         0
       ],
-      "notes": "Header Authorization: Bearer <token> dan apikey mesti ditetapkan melalui credential/nod HTTP."
+      "notes": "Header Authorization: Bearer <token> dan apikey mesti ditetapkan melalui credential/nod HTTP.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Supabase — Bloomify AI"
+        }
+      }
     },
     {
       "parameters": {

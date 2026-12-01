@@ -18,7 +18,12 @@
       "position": [
         0,
         0
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Bloomify Webhook Secret"
+        }
+      }
     },
     {
       "parameters": {
@@ -115,7 +120,9 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: \"deepseek-chat\", messages: [ { role: \"system\", content: \"Anda penyusun prompt imej bouquet. Pulangkan JSON ringkas sahaja: {prompt, palette, notes}. Jangan tentukan harga.\" }, { role: \"user\", content: JSON.stringify($json.spec) } ], response_format: { type: \"json_object\" } }) }}"
+        "jsonBody": "={{ JSON.stringify({ model: \"deepseek-chat\", messages: [ { role: \"system\", content: \"Anda penyusun prompt imej bouquet. Pulangkan JSON ringkas sahaja: {prompt, palette, notes}. Jangan tentukan harga.\" }, { role: \"user\", content: JSON.stringify($json.spec) } ], response_format: { type: \"json_object\" } }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "79f1f618-48d6-4eca-a345-172705deac4d",
       "name": "DeepSeek — Prompt Prep",
@@ -125,12 +132,17 @@
         880,
         0
       ],
-      "notes": "Guna credential DeepSeek n8n. Hanya menyediakan prompt — bukan harga, bukan kelulusan."
+      "notes": "Guna credential DeepSeek n8n. Hanya menyediakan prompt — bukan harga, bukan kelulusan.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "DeepSeek — Bloomify AI"
+        }
+      }
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash-image:generateContent",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent",
         "options": {
           "timeout": 20000,
           "response": {
@@ -141,7 +153,9 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ contents: [ { parts: [ { text: $json.choices[0].message.content } ] } ], generationConfig: { imageConfig: { aspectRatio: \"4:5\" } } }) }}"
+        "jsonBody": "={{ JSON.stringify({ contents: [ { parts: [ { text: $json.choices[0].message.content } ] } ], generationConfig: { imageConfig: { aspectRatio: \"4:5\" } } }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "e54583e0-59f9-40e3-9592-93864ce24757",
       "name": "Gemini — Image",
@@ -151,7 +165,12 @@
         1100,
         0
       ],
-      "notes": "Header x-goog-api-key melalui credential. Kos dikenakan — perlu kelulusan pemilik."
+      "notes": "Header x-goog-api-key melalui credential. Kos dikenakan — perlu kelulusan pemilik.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Gemini — Bloomify AI"
+        }
+      }
     },
     {
       "parameters": {
