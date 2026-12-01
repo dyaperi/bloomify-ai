@@ -68,6 +68,11 @@
   --dur: 700ms;
 }
 
+/* [hidden] mesti mengalahkan display:flex/grid pada komponen */
+[hidden] {
+  display: none !important;
+}
+
 /* ---------- Reset ---------- */
 *,
 *::before,

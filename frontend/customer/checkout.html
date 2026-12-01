@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hantar permintaan — Bloomify AI</title>
+  <meta name="description" content="Hantar permintaan pesanan bouquet untuk semakan florist.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFF8ED">
+  <link rel="icon" href="/assets/logo/bloom-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/customer.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body data-page="checkout">
+  <a class="skip-link" href="#main">Langkau ke kandungan</a>
+
+  <header class="site-header" data-header>
+    <div class="announce">
+      <span>Atelier bouquet custom</span>
+      <span class="announce__dot" aria-hidden="true"></span>
+      <span>Reka · Lihat · Tempah</span>
+    </div>
+
+    <nav class="nav container" aria-label="Navigasi utama">
+      <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+        <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+        <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+      </a>
+
+      <button class="nav__toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="primary-nav" aria-label="Buka menu">
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+      </button>
+
+      <ul class="nav__list" id="primary-nav">
+        <li><a href="/customer/katalog.html">Koleksi</a></li><li><a href="/customer/studio.html">Studio</a></li><li><a href="/index.html#cara">Cara Ia Berfungsi</a></li>
+        <li class="nav__mobile-only"><a href="/customer/reka-saya.html">Reka Saya</a></li>
+        <li class="nav__mobile-only"><a href="/customer/login.html">Log masuk</a></li>
+        <li class="nav__mobile-only"><a href="/customer/register.html">Daftar akaun</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <a class="link-quiet nav__saved" href="/customer/reka-saya.html">Reka Saya</a>
+        <a class="btn btn--primary btn--sm" href="/customer/login.html">Log Masuk</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <section class="page-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Laluan"><a href="/index.html">Laman utama</a> <span aria-hidden="true">/</span> <a href="/customer/studio.html">Studio</a> <span aria-hidden="true">/</span> <span aria-current="page">Pesanan</span></nav>
+        <div class="page-head__row">
+          <div>
+            <h1>Hantar permintaan pesanan</h1>
+            <p>Florist akan menyemak ketersediaan stok dan menghantar sebut harga sebelum
+              anda membayar.</p>
+          </div>
+          <span class="status-pill status-pill--wait">Belum dihantar</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" style="padding-bottom: var(--space-2xl)">
+      <div class="split split--narrow">
+
+        <div>
+          <div class="alert alert--warn" id="noDesign" hidden>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 1.9l6.1 10.6H1.9z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M8 6.2v3.3M8 11.4v.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span>Tiada reka bentuk dipilih. <a href="/customer/studio.html" style="text-decoration:underline">Reka dahulu di studio</a>
+              atau pilih bouquet daripada koleksi.</span>
+          </div>
+
+          <form class="form" id="checkoutForm" novalidate>
+
+            <div class="panel">
+              <div class="panel__head"><h2>Kaedah penerimaan</h2></div>
+              <div class="panel__body">
+                <div class="option-grid" role="radiogroup" aria-label="Kaedah penerimaan">
+                  <label class="option">
+                    <input type="radio" name="method" value="pickup" checked>
+                    <span class="option__title">Ambil sendiri</span>
+                    <span class="option__meta">Percuma</span>
+                  </label>
+                  <label class="option">
+                    <input type="radio" name="method" value="delivery">
+                    <span class="option__title">Penghantaran</span>
+                    <span class="option__meta">Yuran mengikut zon</span>
+                  </label>
+                </div>
+
+                <div class="field" style="margin-top:1.1rem" id="addressField" hidden>
+                  <label for="address">Alamat penghantaran</label>
+                  <textarea id="address" name="address" placeholder="Alamat lengkap termasuk poskod"></textarea>
+                  <p class="hint">Zon penghantaran disahkan oleh florist. Tiada kurier pihak ketiga.</p>
+                  <p class="field__error" hidden></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head"><h2>Butiran anda</h2></div>
+              <div class="panel__body">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="coName">Nama</label>
+                    <input id="coName" name="name" type="text" autocomplete="name" placeholder="Nama penuh" required>
+                    <p class="field__error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="coPhone">Nombor WhatsApp</label>
+                    <input id="coPhone" name="phone" type="tel" autocomplete="tel" placeholder="012-3456789" required>
+                    <p class="field__error" hidden></p>
+                  </div>
+                  <div class="field field--full">
+                    <label for="coEmail">E-mel</label>
+                    <input id="coEmail" name="email" type="email" autocomplete="email" placeholder="nama@contoh.com" required>
+                    <p class="field__error" hidden></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head"><h2>Tarikh &amp; slot</h2></div>
+              <div class="panel__body">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="coDate">Tarikh</label>
+                    <input id="coDate" name="date" type="date" required>
+                    <p class="field__error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="coSlot">Slot</label>
+                    <div class="select-wrap">
+                      <select id="coSlot" name="slot" class="input">
+                        <option value="">Pilih slot</option>
+                        <option value="10-12">10:00 – 12:00</option>
+                        <option value="12-14">12:00 – 14:00</option>
+                        <option value="14-16">14:00 – 16:00</option>
+                        <option value="16-18">16:00 – 18:00</option>
+                      </select>
+                    </div>
+                    <p class="field__error" hidden></p>
+                  </div>
+                </div>
+                <p class="hint" style="margin-top:.7rem">
+                  Slot menunjukkan ketersediaan contoh. Kapasiti sebenar disahkan oleh florist.
+                </p>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head"><h2>Arahan &amp; persetujuan</h2></div>
+              <div class="panel__body" style="display:grid;gap:1rem">
+                <div class="field">
+                  <label for="coNotes">Nota untuk florist</label>
+                  <textarea id="coNotes" name="notes" placeholder="Contoh: elak bunga berbau kuat."></textarea>
+                </div>
+
+                <label class="check">
+                  <input type="checkbox" name="consent" value="1">
+                  <span>Saya bersetuju dihubungi melalui WhatsApp untuk status pesanan ini.</span>
+                </label>
+                <p class="field__error" id="consentError" hidden></p>
+              </div>
+            </div>
+
+            <div class="alert alert--info">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M8 7.2v4M8 4.9v.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span>Menghantar permintaan <strong>bukan</strong> pembelian. Tiada bayaran diambil
+                pada langkah ini — anda akan terima sebut harga dahulu.</span>
+            </div>
+
+            <div class="form" style="gap:.6rem">
+              <button class="btn btn--primary btn--block-mobile" type="submit" id="checkoutSubmit">
+                Hantar permintaan
+              </button>
+              <a class="btn btn--ghost btn--block-mobile" href="/customer/studio.html">Kembali ke studio</a>
+            </div>
+          </form>
+        </div>
+
+        <aside class="panel panel--sticky" aria-label="Ringkasan reka bentuk">
+          <div class="panel__head">
+            <h2>Reka bentuk anda</h2>
+            <span class="tag tag--sample">Data contoh</span>
+          </div>
+          <div class="panel__body">
+            <div id="checkoutDesign">
+              <p class="hint">Tiada reka bentuk dipilih.</p>
+            </div>
+
+            <div class="summary-total" style="margin-top:1rem">
+              <span>Anggaran</span>
+              <strong id="checkoutTotal">RM 0</strong>
+            </div>
+
+            <p class="hint" style="margin-top:.6rem">
+              Anggaran, bukan sebut harga. Harga akhir disahkan florist selepas semakan stok.
+            </p>
+
+            <div class="timeline" style="margin-top:1.3rem">
+              <div class="timeline__item timeline__item--now">
+                <span class="timeline__dot">1</span>
+                <div>
+                  <p class="timeline__title">Permintaan dihantar</p>
+                  <p class="timeline__meta">Langkah semasa</p>
+                </div>
+              </div>
+              <div class="timeline__item">
+                <span class="timeline__dot">2</span>
+                <div>
+                  <p class="timeline__title">Semakan florist</p>
+                  <p class="timeline__meta">Ketersediaan stok dan harga</p>
+                </div>
+              </div>
+              <div class="timeline__item">
+                <span class="timeline__dot">3</span>
+                <div>
+                  <p class="timeline__title">Sebut harga</p>
+                  <p class="timeline__meta">Anda terima atau minta perubahan</p>
+                </div>
+              </div>
+              <div class="timeline__item">
+                <span class="timeline__dot">4</span>
+                <div>
+                  <p class="timeline__title">Bayaran</p>
+                  <p class="timeline__meta">Resit disemak manual oleh florist</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+            <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+            <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+          </a>
+          <p class="footer__blurb">
+            Reka bouquet sendiri, lihat konsepnya, dan tempah dengan pengesahan
+            florist pada setiap langkah.
+          </p>
+        </div>
+
+        <div class="footer__col">
+          <h4>Beli</h4>
+          <ul>
+            <li><a href="/customer/katalog.html">Koleksi</a></li>
+            <li><a href="/customer/studio.html">Studio AI</a></li>
+            <li><a href="/index.html#cara">Cara ia berfungsi</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h4>Akaun</h4>
+          <ul>
+            <li><a href="/customer/login.html">Log masuk</a></li>
+            <li><a href="/customer/register.html">Daftar</a></li>
+            <li><a href="/customer/sejarah.html">Pesanan saya</a></li>
+            <li><a href="/customer/notifikasi.html">Notifikasi</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> Bloomify AI</p>
+        <p class="footer__status">Pratonton reka bentuk — pesanan belum berfungsi</p>
+        <p class="footer__credit">Imej: Pexels (imej konsep)</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="statusToast" role="status" aria-live="polite">
+    <strong data-toast-title>Belum tersedia</strong>
+    <span data-toast-text></span>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/sample-data.js"></script>
+  <script src="/js/page-checkout.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profil — Bloomify AI</title>
+  <meta name="description" content="Urus profil dan tetapan notifikasi anda.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFF8ED">
+  <link rel="icon" href="/assets/logo/bloom-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/customer.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body data-page="profile">
+  <a class="skip-link" href="#main">Langkau ke kandungan</a>
+
+  <header class="site-header" data-header>
+    <div class="announce">
+      <span>Atelier bouquet custom</span>
+      <span class="announce__dot" aria-hidden="true"></span>
+      <span>Reka · Lihat · Tempah</span>
+    </div>
+
+    <nav class="nav container" aria-label="Navigasi utama">
+      <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+        <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+        <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+      </a>
+
+      <button class="nav__toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="primary-nav" aria-label="Buka menu">
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+      </button>
+
+      <ul class="nav__list" id="primary-nav">
+        <li><a href="/customer/katalog.html">Koleksi</a></li><li><a href="/customer/studio.html">Studio</a></li><li><a href="/index.html#cara">Cara Ia Berfungsi</a></li>
+        <li class="nav__mobile-only"><a href="/customer/reka-saya.html">Reka Saya</a></li>
+        <li class="nav__mobile-only"><a href="/customer/login.html">Log masuk</a></li>
+        <li class="nav__mobile-only"><a href="/customer/register.html">Daftar akaun</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <a class="link-quiet nav__saved" href="/customer/reka-saya.html">Reka Saya</a>
+        <a class="btn btn--primary btn--sm" href="/customer/login.html">Log Masuk</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <section class="page-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Laluan"><a href="/index.html">Laman utama</a> <span aria-hidden="true">/</span> <span aria-current="page">Profil</span></nav>
+        <h1>Profil saya</h1>
+        <p>Butiran ini digunakan untuk pesanan dan notifikasi.</p>
+      </div>
+    </section>
+
+    <section class="container" style="padding-bottom: var(--space-2xl)">
+      <nav class="account-nav" aria-label="Navigasi akaun">
+        <a href="/customer/reka-saya.html">Reka Saya</a>
+        <a href="/customer/sejarah.html">Pesanan</a>
+        <a href="/customer/notifikasi.html">Notifikasi</a>
+        <a href="/customer/profil.html" aria-current="page">Profil</a>
+      </nav>
+
+      <div class="split split--even">
+        <div class="panel">
+          <div class="panel__head"><h2>Maklumat peribadi</h2></div>
+          <div class="panel__body">
+            <form class="form" id="profileForm" novalidate>
+              <div class="field">
+                <label for="pfName">Nama penuh</label>
+                <input id="pfName" name="name" type="text" autocomplete="name" placeholder="Nama anda" required>
+                <p class="field__error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="pfEmail">E-mel</label>
+                <input id="pfEmail" name="email" type="email" value="" disabled
+                       placeholder="Ditetapkan oleh akaun">
+                <p class="hint">E-mel dikawal oleh Supabase Auth dan tidak boleh diubah di sini.</p>
+              </div>
+
+              <div class="field">
+                <label for="pfPhone">Nombor WhatsApp</label>
+                <input id="pfPhone" name="phone" type="tel" autocomplete="tel" placeholder="012-3456789">
+                <p class="field__error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="pfAddress">Alamat penghantaran</label>
+                <textarea id="pfAddress" name="address" placeholder="Alamat lengkap termasuk poskod"></textarea>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" name="whatsapp" value="1">
+                <span>Saya bersetuju menerima notifikasi pesanan melalui WhatsApp.</span>
+              </label>
+
+              <button class="btn btn--primary btn--block-mobile" type="submit">Simpan perubahan</button>
+            </form>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:1rem">
+          <div class="panel">
+            <div class="panel__head"><h2>Kata laluan</h2></div>
+            <div class="panel__body">
+              <p class="hint" style="margin-bottom:.9rem">
+                Perubahan kata laluan dikendalikan oleh Supabase Auth melalui pautan e-mel.
+              </p>
+              <button class="btn btn--ghost btn--block-mobile" type="button"
+                      data-notice="Reset kata laluan memerlukan Supabase Auth. Belum dikonfigurasikan."
+                      data-notice-title="Belum tersedia">
+                Hantar pautan reset
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>Privasi &amp; akaun</h2></div>
+            <div class="panel__body">
+              <p class="hint" style="margin-bottom:.9rem">
+                Memadam akaun akan membuang reka bentuk dan sejarah pesanan. Tindakan ini
+                tidak boleh dibatalkan.
+              </p>
+              <button class="btn btn--ghost btn--block-mobile" type="button" disabled
+                      title="Perlu pengesahan akaun sebenar">
+                Padam akaun
+              </button>
+              <p class="hint" style="margin-top:.6rem">Dipadankan selepas pengesahan akaun diaktifkan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+            <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+            <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+          </a>
+          <p class="footer__blurb">
+            Reka bouquet sendiri, lihat konsepnya, dan tempah dengan pengesahan
+            florist pada setiap langkah.
+          </p>
+        </div>
+
+        <div class="footer__col">
+          <h4>Beli</h4>
+          <ul>
+            <li><a href="/customer/katalog.html">Koleksi</a></li>
+            <li><a href="/customer/studio.html">Studio AI</a></li>
+            <li><a href="/index.html#cara">Cara ia berfungsi</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h4>Akaun</h4>
+          <ul>
+            <li><a href="/customer/login.html">Log masuk</a></li>
+            <li><a href="/customer/register.html">Daftar</a></li>
+            <li><a href="/customer/sejarah.html">Pesanan saya</a></li>
+            <li><a href="/customer/notifikasi.html">Notifikasi</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> Bloomify AI</p>
+        <p class="footer__status">Pratonton reka bentuk — pesanan belum berfungsi</p>
+        <p class="footer__credit">Imej: Pexels (imej konsep)</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="statusToast" role="status" aria-live="polite">
+    <strong data-toast-title>Belum tersedia</strong>
+    <span data-toast-text></span>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/sample-data.js"></script>
+  <script src="/js/page-profile.js"></script>
+</body>
+</html>

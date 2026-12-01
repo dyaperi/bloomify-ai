@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Butiran bouquet — Bloomify AI</title>
+  <meta name="description" content="Butiran bouquet contoh Bloomify AI — saiz, palet dan isi.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFF8ED">
+  <link rel="icon" href="/assets/logo/bloom-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/customer.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body data-page="bouquet">
+  <a class="skip-link" href="#main">Langkau ke kandungan</a>
+
+  <header class="site-header" data-header>
+    <div class="announce">
+      <span>Atelier bouquet custom</span>
+      <span class="announce__dot" aria-hidden="true"></span>
+      <span>Reka · Lihat · Tempah</span>
+    </div>
+
+    <nav class="nav container" aria-label="Navigasi utama">
+      <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+        <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+        <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+      </a>
+
+      <button class="nav__toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="primary-nav" aria-label="Buka menu">
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+      </button>
+
+      <ul class="nav__list" id="primary-nav">
+        <li><a href="/customer/katalog.html" aria-current="page">Koleksi</a></li><li><a href="/customer/studio.html">Studio</a></li><li><a href="/index.html#cara">Cara Ia Berfungsi</a></li>
+        <li class="nav__mobile-only"><a href="/customer/reka-saya.html">Reka Saya</a></li>
+        <li class="nav__mobile-only"><a href="/customer/login.html">Log masuk</a></li>
+        <li class="nav__mobile-only"><a href="/customer/register.html">Daftar akaun</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <a class="link-quiet nav__saved" href="/customer/reka-saya.html">Reka Saya</a>
+        <a class="btn btn--primary btn--sm" href="/customer/login.html">Log Masuk</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <section class="page-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Laluan"><a href="/index.html">Laman utama</a> <span aria-hidden="true">/</span> <a href="/customer/katalog.html">Koleksi</a> <span aria-hidden="true">/</span> <span aria-current="page">Butiran</span></nav>
+      </div>
+    </section>
+
+    <section class="container" style="padding-bottom: var(--space-2xl)">
+      <div class="split split--narrow" id="bouquetDetail">
+        <div>
+          <figure class="detail-media">
+            <img id="detailImage" src="/assets/images/bouquet-01.jpg" alt="" width="720" height="778">
+            <span class="tag tag--sample detail-media__tag" id="detailTag">Data contoh · Imej konsep</span>
+          </figure>
+
+          <div class="panel" style="margin-top:1.2rem">
+            <div class="panel__head">
+              <h2>Isi bouquet</h2>
+              <span class="status-pill status-pill--draft" id="detailOccasion">Contoh</span>
+            </div>
+            <div class="panel__body">
+              <ul class="check-list" id="detailIncludes"></ul>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel panel--sticky" aria-label="Ringkasan bouquet">
+          <div class="panel__body">
+            <p class="eyebrow" style="margin-bottom:.5rem">Contoh rekaan</p>
+            <h1 id="detailName" style="font-size:var(--step-2);margin-bottom:.4rem">Memuatkan…</h1>
+            <p id="detailDesc" style="color:var(--text-soft);font-size:.92rem"></p>
+
+            <div class="summary-total" style="margin-top:1.2rem">
+              <span>Harga mula</span>
+              <strong id="detailPrice">—</strong>
+            </div>
+
+            <div class="field" style="margin-top:1.2rem">
+              <span class="label">Saiz tersedia</span>
+              <div class="filter-chips" id="detailSizes"></div>
+            </div>
+
+            <div class="field" style="margin-top:.9rem">
+              <span class="label">Palet warna</span>
+              <div class="card__swatches" id="detailSwatches" style="margin-top:.35rem"></div>
+            </div>
+
+            <div class="form" style="margin-top:1.4rem">
+              <a class="btn btn--primary btn--block-mobile" id="detailCustomise" href="/customer/studio.html">
+                Sesuaikan di Studio
+                <svg class="btn__arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+              <a class="btn btn--ghost btn--block-mobile" href="/customer/katalog.html">Kembali ke koleksi</a>
+            </div>
+
+            <div class="alert alert--info" style="margin-top:1.1rem">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M8 7.2v4M8 4.9v.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span>Harga ini ialah anggaran contoh. Sebut harga akhir disahkan oleh florist
+                selepas semakan stok.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="empty-state" id="bouquetNotFound" hidden>
+        <span class="empty-state__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 4l8 14H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M12 10v3.4M12 16v.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <h3>Bouquet tidak dijumpai</h3>
+        <p>Pautan ini mungkin sudah lapuk. Kembali ke koleksi untuk melihat semua rekaan.</p>
+        <a class="btn btn--primary btn--sm" href="/customer/katalog.html">Lihat koleksi</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+            <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+            <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+          </a>
+          <p class="footer__blurb">
+            Reka bouquet sendiri, lihat konsepnya, dan tempah dengan pengesahan
+            florist pada setiap langkah.
+          </p>
+        </div>
+
+        <div class="footer__col">
+          <h4>Beli</h4>
+          <ul>
+            <li><a href="/customer/katalog.html">Koleksi</a></li>
+            <li><a href="/customer/studio.html">Studio AI</a></li>
+            <li><a href="/index.html#cara">Cara ia berfungsi</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h4>Akaun</h4>
+          <ul>
+            <li><a href="/customer/login.html">Log masuk</a></li>
+            <li><a href="/customer/register.html">Daftar</a></li>
+            <li><a href="/customer/sejarah.html">Pesanan saya</a></li>
+            <li><a href="/customer/notifikasi.html">Notifikasi</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> Bloomify AI</p>
+        <p class="footer__status">Pratonton reka bentuk — pesanan belum berfungsi</p>
+        <p class="footer__credit">Imej: Pexels (imej konsep)</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="statusToast" role="status" aria-live="polite">
+    <strong data-toast-title>Belum tersedia</strong>
+    <span data-toast-text></span>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/sample-data.js"></script>
+  <script src="/js/page-bouquet.js"></script>
+</body>
+</html>

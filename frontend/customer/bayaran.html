@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bayaran — Bloomify AI</title>
+  <meta name="description" content="Muat naik resit bayaran untuk semakan manual florist.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFF8ED">
+  <link rel="icon" href="/assets/logo/bloom-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/customer.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body data-page="payment">
+  <a class="skip-link" href="#main">Langkau ke kandungan</a>
+
+  <header class="site-header" data-header>
+    <div class="announce">
+      <span>Atelier bouquet custom</span>
+      <span class="announce__dot" aria-hidden="true"></span>
+      <span>Reka · Lihat · Tempah</span>
+    </div>
+
+    <nav class="nav container" aria-label="Navigasi utama">
+      <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+        <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+        <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+      </a>
+
+      <button class="nav__toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="primary-nav" aria-label="Buka menu">
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+      </button>
+
+      <ul class="nav__list" id="primary-nav">
+        <li><a href="/customer/katalog.html">Koleksi</a></li><li><a href="/customer/studio.html">Studio</a></li><li><a href="/index.html#cara">Cara Ia Berfungsi</a></li>
+        <li class="nav__mobile-only"><a href="/customer/reka-saya.html">Reka Saya</a></li>
+        <li class="nav__mobile-only"><a href="/customer/login.html">Log masuk</a></li>
+        <li class="nav__mobile-only"><a href="/customer/register.html">Daftar akaun</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <a class="link-quiet nav__saved" href="/customer/reka-saya.html">Reka Saya</a>
+        <a class="btn btn--primary btn--sm" href="/customer/login.html">Log Masuk</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <section class="page-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Laluan"><a href="/index.html">Laman utama</a> <span aria-hidden="true">/</span> <a href="/customer/sejarah.html">Pesanan</a> <span aria-hidden="true">/</span> <span aria-current="page">Bayaran</span></nav>
+        <div class="page-head__row">
+          <div>
+            <h1>Bayaran</h1>
+            <p>Muat naik resit selepas membuat pemindahan. Florist akan mengesahkan transaksi
+              secara manual.</p>
+          </div>
+          <span class="status-pill status-pill--wait">Menunggu bayaran</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" style="padding-bottom: var(--space-2xl)">
+      <div class="split split--narrow">
+        <div>
+          <div class="panel">
+            <div class="panel__head"><h2>Jumlah perlu dibayar</h2><span class="tag tag--sample">Contoh</span></div>
+            <div class="panel__body">
+              <div class="summary-total" style="margin-top:0;border-top:0;padding-top:0">
+                <span>Jumlah sebut harga</span>
+                <strong>RM 196</strong>
+              </div>
+              <div class="summary-list" style="margin-top:.8rem">
+                <div class="summary-list__row"><span>Rujukan</span><span>BLM-2026-0142</span></div>
+                <div class="summary-list__row"><span>Perlu dibayar sebelum</span><span>2 Disember 2026</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:1rem">
+            <div class="panel__head"><h2>Kaedah bayaran</h2></div>
+            <div class="panel__body" style="display:grid;gap:1rem">
+              <div class="pay-method">
+                <div class="pay-method__qr" aria-hidden="true">
+                  <svg viewBox="0 0 80 80" fill="none">
+                    <rect x="6" y="6" width="22" height="22" stroke="currentColor" stroke-width="2"/>
+                    <rect x="52" y="6" width="22" height="22" stroke="currentColor" stroke-width="2"/>
+                    <rect x="6" y="52" width="22" height="22" stroke="currentColor" stroke-width="2"/>
+                    <path d="M38 10v12M38 34v10M38 56v14M60 38h14M10 38h18" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="pay-method__title">DuitNow QR</p>
+                  <p class="pay-method__text">
+                    Kod QR sebenar akan dipaparkan oleh florist melalui pautan pesanan anda.
+                    Tiada kod QR dijana pada pratonton ini.
+                  </p>
+                </div>
+              </div>
+
+              <div class="pay-method">
+                <div class="pay-method__qr pay-method__qr--alt" aria-hidden="true">
+                  <svg viewBox="0 0 80 80" fill="none">
+                    <path d="M12 22h56M12 58h56M22 12v56M58 12v56" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="pay-method__title">Pindahan bank</p>
+                  <p class="pay-method__text">
+                    Butiran akaun diberikan oleh florist secara peribadi selepas sebut harga
+                    diterima. Tiada nombor akaun dipaparkan di sini.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert--warn" style="margin-top:1rem">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 1.9l6.1 10.6H1.9z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M8 6.2v3.3M8 11.4v.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span><strong>Muat naik resit bukan pengesahan bayaran.</strong> Status hanya bertukar
+              kepada "dibayar" selepas florist menyemak transaksi bank sebenar.</span>
+          </div>
+        </div>
+
+        <aside class="panel panel--sticky" aria-label="Muat naik resit">
+          <div class="panel__head"><h2>Muat naik resit</h2></div>
+          <div class="panel__body">
+            <form class="form" id="uploadForm" novalidate>
+              <label class="upload" for="receiptFile">
+                <input id="receiptFile" name="receipt" type="file" accept="image/png,image/jpeg,application/pdf">
+                <span class="empty-state__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 16.5V5.5M12 5.5l-4 4M12 5.5l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M4.5 16v2.5A1.5 1.5 0 006 20h12a1.5 1.5 0 001.5-1.5V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span class="upload__title">Pilih fail resit</span>
+                <span class="upload__meta">JPG, PNG atau PDF · maksimum 5 MB</span>
+              </label>
+
+              <p class="field__error" id="fileError" hidden></p>
+
+              <div class="upload-preview" id="uploadPreview" hidden>
+                <img id="previewImg" alt="Pratonton resit" width="64" height="64">
+                <div class="upload-preview__meta">
+                  <strong id="previewName">—</strong>
+                  <span id="previewSize">—</span>
+                </div>
+                <button class="btn btn--ghost btn--sm" type="button" id="removeFile" style="margin-left:auto">Buang</button>
+              </div>
+
+              <div class="field">
+                <label for="payRef">Rujukan transaksi</label>
+                <input id="payRef" name="reference" type="text" placeholder="Contoh: DuitNow 1234567890">
+                <p class="field__error" hidden></p>
+              </div>
+
+              <button class="btn btn--primary btn--block-mobile" type="submit" id="uploadSubmit">
+                Hantar resit
+              </button>
+
+              <p class="hint">
+                Fail disemak dalam pelayar sahaja. Tiada muat naik berlaku kerana storan
+                peribadi Supabase belum disambung.
+              </p>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+            <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+            <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+          </a>
+          <p class="footer__blurb">
+            Reka bouquet sendiri, lihat konsepnya, dan tempah dengan pengesahan
+            florist pada setiap langkah.
+          </p>
+        </div>
+
+        <div class="footer__col">
+          <h4>Beli</h4>
+          <ul>
+            <li><a href="/customer/katalog.html">Koleksi</a></li>
+            <li><a href="/customer/studio.html">Studio AI</a></li>
+            <li><a href="/index.html#cara">Cara ia berfungsi</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h4>Akaun</h4>
+          <ul>
+            <li><a href="/customer/login.html">Log masuk</a></li>
+            <li><a href="/customer/register.html">Daftar</a></li>
+            <li><a href="/customer/sejarah.html">Pesanan saya</a></li>
+            <li><a href="/customer/notifikasi.html">Notifikasi</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> Bloomify AI</p>
+        <p class="footer__status">Pratonton reka bentuk — pesanan belum berfungsi</p>
+        <p class="footer__credit">Imej: Pexels (imej konsep)</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="statusToast" role="status" aria-live="polite">
+    <strong data-toast-title>Belum tersedia</strong>
+    <span data-toast-text></span>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/sample-data.js"></script>
+  <script src="/js/page-payment.js"></script>
+</body>
+</html>

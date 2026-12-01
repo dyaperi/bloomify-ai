@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio Bouquet — Bloomify AI</title>
+  <meta name="description" content="Reka bouquet sendiri — pilih bunga, warna, pembalut dan lihat anggaran.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FFF8ED">
+  <link rel="icon" href="/assets/logo/bloom-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/customer.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body data-page="studio">
+  <a class="skip-link" href="#main">Langkau ke kandungan</a>
+
+  <header class="site-header" data-header>
+    <div class="announce">
+      <span>Atelier bouquet custom</span>
+      <span class="announce__dot" aria-hidden="true"></span>
+      <span>Reka · Lihat · Tempah</span>
+    </div>
+
+    <nav class="nav container" aria-label="Navigasi utama">
+      <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+        <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+        <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+      </a>
+
+      <button class="nav__toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="primary-nav" aria-label="Buka menu">
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+      </button>
+
+      <ul class="nav__list" id="primary-nav">
+        <li><a href="/customer/katalog.html">Koleksi</a></li><li><a href="/customer/studio.html" aria-current="page">Studio</a></li><li><a href="/index.html#cara">Cara Ia Berfungsi</a></li>
+        <li class="nav__mobile-only"><a href="/customer/reka-saya.html">Reka Saya</a></li>
+        <li class="nav__mobile-only"><a href="/customer/login.html">Log masuk</a></li>
+        <li class="nav__mobile-only"><a href="/customer/register.html">Daftar akaun</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <a class="link-quiet nav__saved" href="/customer/reka-saya.html">Reka Saya</a>
+        <a class="btn btn--primary btn--sm" href="/customer/login.html">Log Masuk</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <section class="page-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Laluan"><a href="/index.html">Laman utama</a> <span aria-hidden="true">/</span> <span aria-current="page">Studio</span></nav>
+        <div class="page-head__row">
+          <div>
+            <h1>AI Bouquet Studio</h1>
+            <p>Pilih komponen, lihat anggaran harga, dan jana konsep visual.
+              Harga akhir tetap disahkan oleh florist.</p>
+          </div>
+          <span class="status-pill status-pill--draft">Anggaran, bukan sebut harga</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" style="padding-bottom: var(--space-2xl)">
+      <div class="split split--narrow">
+
+        <!-- ============ BORANG ============ -->
+        <form class="studio-form" id="studioForm" novalidate>
+
+          <div class="panel">
+            <div class="panel__head">
+              <h2>1. Majlis</h2>
+              <span class="panel__hint">Pilih satu</span>
+            </div>
+            <div class="panel__body">
+              <div class="option-grid" id="occasionOptions" role="radiogroup" aria-label="Majlis"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <h2>2. Bunga</h2>
+              <span class="panel__hint">Pilih sekurang-kurangnya satu</span>
+            </div>
+            <div class="panel__body">
+              <div class="flower-list" id="flowerList"></div>
+              <p class="field__error" id="flowerError" hidden>Pilih sekurang-kurangnya satu bunga.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>3. Saiz</h2><span class="panel__hint">Pilih satu</span></div>
+            <div class="panel__body">
+              <div class="option-grid" id="sizeOptions" role="radiogroup" aria-label="Saiz bouquet"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>4. Warna</h2><span class="panel__hint">Boleh pilih lebih daripada satu</span></div>
+            <div class="panel__body">
+              <div class="palette-picker" id="paletteOptions" role="group" aria-label="Palet warna"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>5. Pembalut &amp; reben</h2><span class="panel__hint">Pilih satu setiap satu</span></div>
+            <div class="panel__body" style="display:grid;gap:1rem">
+              <div>
+                <span class="label" style="display:block;margin-bottom:.5rem">Pembalut</span>
+                <div class="option-grid" id="wrapOptions" role="radiogroup" aria-label="Pembalut"></div>
+              </div>
+              <div>
+                <span class="label" style="display:block;margin-bottom:.5rem">Reben</span>
+                <div class="option-grid" id="ribbonOptions" role="radiogroup" aria-label="Reben"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>6. Kad &amp; arahan</h2><span class="panel__hint">Pilihan</span></div>
+            <div class="panel__body" style="display:grid;gap:1rem">
+              <div class="field">
+                <label for="cardMessage">Mesej kad ucapan</label>
+                <textarea id="cardMessage" name="cardMessage" maxlength="140"
+                          placeholder="Contoh: Selamat hari jadi, semoga bahagia sentiasa."></textarea>
+                <p class="hint"><span id="cardCount">0</span>/140 · Kad ucapan menambah RM 1.50</p>
+              </div>
+
+              <div class="field">
+                <label for="budget">Bajet (RM)</label>
+                <input id="budget" name="budget" type="number" min="50" max="3000" step="10"
+                       placeholder="Contoh: 200" inputmode="numeric">
+                <p class="hint">Kami akan tunjukkan jika anggaran melebihi bajet anda.</p>
+              </div>
+
+              <div class="field">
+                <label for="notes">Arahan tambahan</label>
+                <textarea id="notes" name="notes" maxlength="400"
+                          placeholder="Contoh: tonakan warna pastel, elak bunga berbau kuat."></textarea>
+                <p class="hint">Arahan ini dihantar kepada florist, bukan kepada AI.</p>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- ============ RINGKASAN ============ -->
+        <aside class="panel panel--sticky studio-summary" aria-label="Ringkasan reka bentuk">
+
+          <div class="studio-preview" id="studioPreview" aria-live="polite">
+            <div class="studio-preview__empty" id="previewEmpty">
+              <span class="empty-state__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.4"/>
+                  <circle cx="9" cy="10" r="1.6" stroke="currentColor" stroke-width="1.3"/>
+                  <path d="M4 16.5l4.6-4 3.2 2.8 3-2.4 4.7 4" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <p class="studio-preview__title">Pratonton belum tersedia</p>
+              <p class="studio-preview__text">Imej konsep akan muncul di sini selepas penjanaan disambungkan.</p>
+            </div>
+            <span class="studio-preview__flag">Pratonton</span>
+          </div>
+
+          <div class="panel__body">
+            <div class="summary-list" id="estimateRows">
+              <div class="summary-list__row"><span>Pilih komponen untuk melihat anggaran</span><span>—</span></div>
+            </div>
+
+            <div class="summary-total">
+              <span>Anggaran</span>
+              <strong id="estimateTotal">RM 0</strong>
+            </div>
+
+            <p class="estimate-note" id="budgetNote" hidden></p>
+
+            <div class="form" style="margin-top:1.1rem">
+              <button class="btn btn--primary btn--block-mobile" type="button" id="generateBtn">
+                Jana imej konsep
+              </button>
+
+              <div class="refine-group">
+                <label class="label" for="refineText">Halus imej</label>
+                <textarea id="refineText" placeholder="Contoh: buat lebih lembut, tambah eucalyptus"
+                          disabled aria-describedby="refineHint"></textarea>
+                <button class="btn btn--ghost btn--sm btn--block-mobile" type="button" id="refineBtn" disabled>
+                  Halus imej
+                </button>
+                <p class="hint" id="refineHint">Tersedia selepas imej pertama dijana.</p>
+              </div>
+
+              <button class="btn btn--ghost btn--block-mobile" type="button" id="saveDesignBtn">
+                Simpan reka bentuk
+              </button>
+
+              <a class="btn btn--primary btn--block-mobile" id="continueBtn" href="#" aria-disabled="true">
+                Teruskan ke pesanan
+              </a>
+            </div>
+
+            <div class="alert alert--info" style="margin-top:1rem">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M8 7.2v4M8 4.9v.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span id="estimateDisclaimer">
+                Anggaran dikira daripada harga bahan contoh. Ia bukan sebut harga —
+                florist mengesahkan ketersediaan dan harga akhir.
+              </span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="/index.html" aria-label="Bloomify AI — ke laman utama">
+            <img class="brand__mark" src="/assets/logo/bloom-mark.svg" alt="" width="44" height="44">
+            <span class="brand__name">Bloomify<span class="brand__ai">AI</span></span>
+          </a>
+          <p class="footer__blurb">
+            Reka bouquet sendiri, lihat konsepnya, dan tempah dengan pengesahan
+            florist pada setiap langkah.
+          </p>
+        </div>
+
+        <div class="footer__col">
+          <h4>Beli</h4>
+          <ul>
+            <li><a href="/customer/katalog.html">Koleksi</a></li>
+            <li><a href="/customer/studio.html">Studio AI</a></li>
+            <li><a href="/index.html#cara">Cara ia berfungsi</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__col">
+          <h4>Akaun</h4>
+          <ul>
+            <li><a href="/customer/login.html">Log masuk</a></li>
+            <li><a href="/customer/register.html">Daftar</a></li>
+            <li><a href="/customer/sejarah.html">Pesanan saya</a></li>
+            <li><a href="/customer/notifikasi.html">Notifikasi</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p>&copy; <span id="year">2026</span> Bloomify AI</p>
+        <p class="footer__status">Pratonton reka bentuk — pesanan belum berfungsi</p>
+        <p class="footer__credit">Imej: Pexels (imej konsep)</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="statusToast" role="status" aria-live="polite">
+    <strong data-toast-title>Belum tersedia</strong>
+    <span data-toast-text></span>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/sample-data.js"></script>
+  <script src="/js/page-studio.js"></script>
+</body>
+</html>
