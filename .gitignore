@@ -96,3 +96,6 @@ build/
 *.orig
 # Pemetaan ID khusus instance (jangan commit)
 n8n/ids.json
+# Kredensial demo (jangan commit)
+bloomify-demo-accounts.txt
+*credentials*.txt

@@ -914,6 +914,68 @@ Laporan penuh: `docs/security-review-supabase.md`
 
 ---
 
+
+## Entri 014 — Akaun Demo (disediakan, belum dicipta)
+
+- **Tarikh:** 1 Disember 2026
+- **Permintaan:** 2 akaun demo sebenar (pelanggan + penjual), `email_confirm = true`, peranan penjual melalui `app_metadata`.
+- **Hasil:** laluan sedia; penciptaan **terhalang** — lihat §Blocker.
+
+### Keadaan projek disahkan (bukti langsung)
+
+| Semakan | Hasil | Tafsiran |
+|---|---|---|
+| `GET /rest/v1/profiles` tanpa token | **401** (dahulu 404) | SQL v3 dijalankan; jadual wujud |
+| Muat naik `text/plain` ke `bouquet-designs` | **415 invalid_mime_type** | Bucket wujud + `allowed_mime_types` aktif |
+| Muat naik `text/plain` ke `payment-receipts` | **415** | Sama |
+| `POST /rest/v1/rpc/is_seller` (publishable key) | **42501 permission denied** | EXECUTE dicabut dari anon — seperti direka |
+| `POST /auth/v1/admin/users` (publishable key) | **401** | Admin API perlukan `service_role` |
+| Log masuk `customer.demo@example.com` | **400 invalid_credentials** | Akaun belum wujud |
+| Log masuk `seller.demo@example.com` | **400 invalid_credentials** | Akaun belum wujud |
+
+### Blocker
+
+| # | Perkara | Kesan |
+|---|---|---|
+| 1 | Tiada `service_role` key dalam persekitaran Hermes | Admin API tidak boleh dipanggil |
+| 2 | MCP n8n tidak terdaftar | Tiada laluan alternatif melalui n8n |
+| 3 | Had kadar e-mel masih aktif | `signup` awam tidak boleh digunakan, dan ia tidak menetapkan `email_confirm` |
+
+`service_role` **tidak** dicari dalam fail projek (tiada `.env` projek). Ia juga tidak
+diletakkan dalam frontend atas sebab keselamatan — itu tidak akan berubah.
+
+### Yang disediakan
+
+| Fail | Kandungan |
+|---|---|
+| `scripts/create-demo-accounts.sh` | Admin API: cipta 2 pengguna, `email_confirm: true`, `app_metadata.role`, sahkan log masuk. Perlukan `--yes`. **Diuji**: `bash -n` lulus; larian tanpa `--yes` keluar dengan pelan sahaja |
+| `docs/demo-accounts.md` | Kaedah A (Dashboard), B (skrip), C (SQL — tidak disyorkan), peranan penjual, TOTP, 9 ujian, risiko |
+| `C:\Users\My Pc\Documents\bloomify-demo-accounts.txt` | Kata laluan 24 aksara (kriptografi), **di luar repo** |
+
+Kata laluan dijana dengan `secrets`, 24 aksara, campuran 4 kelas, tanpa aksara
+mengelirukan (`O 0 I l 1`). Tiada kata laluan dalam mana-mana fail repo.
+
+### Ujian UI dijalankan (Supabase sebenar)
+
+| ID | Ujian | Hasil |
+|---|---|---|
+| D-01 | Log masuk pelanggan dengan e-mel demo | PASS — mesej BM "E-mel atau kata laluan tidak betul." |
+| D-02 | Log masuk penjual dengan e-mel demo | PASS — mesej BM yang sama |
+| D-03 | Medan MFA kekal tersembunyi sebelum kata laluan sah | PASS |
+
+### Risiko ditemui
+
+`example.com` telah ditolak oleh `/auth/v1/signup` pada 11:39 dengan
+`email_address_invalid`. Laluan Dashboard/Admin API mungkin menerimanya. Jika tidak,
+gunakan alias peti masuk sebenar (`anda+customer.demo@gmail.com`).
+
+### Tidak diubah
+
+"Confirm email" global kekal ON · had kadar tidak disentuh · tiada push · tiada deploy ·
+tiada mock · tiada kata laluan dalam repo.
+
+---
+
 ## Keputusan yang menunggu kelulusan
 
 | # | Perkara | Status |
